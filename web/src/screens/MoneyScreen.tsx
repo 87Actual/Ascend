@@ -141,7 +141,7 @@ export function MoneyScreen({
   return (
     <main className="wrap">
       <div className="head">
-        <div>
+        <div className="page-head">
           <span className="eyebrow">Portal billing ledger</span>
           <h1>{dueInvoices.length > 0 ? `${formatMoneyCents(dueCents)} due` : "Nothing due"}</h1>
           <p className="quiet">

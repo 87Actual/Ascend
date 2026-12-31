@@ -100,94 +100,89 @@ export function ReportsScreen({
     const ac = activeReport ? aircraftFor(activeReport.aircraftId) : undefined;
     return (
       <main className="wrap">
-        <div>
-          <button type="button" className="txt" onClick={() => onSelectReport(null)}>
-            Back to reports
-          </button>
+        <button type="button" className="txt back-link" onClick={() => onSelectReport(null)}>
+          Back to reports
+        </button>
 
-          {status === "loading" && <LoadingState label="Loading maintenance report..." />}
-          {status === "error" && (
-            <ErrorState
-              title="Could not load report"
-              message={errorMsg}
-              onRetry={() => void load()}
-            />
-          )}
+        {status === "loading" && <LoadingState label="Loading maintenance report..." />}
+        {status === "error" && (
+          <ErrorState
+            title="Could not load report"
+            message={errorMsg}
+            onRetry={() => void load()}
+          />
+        )}
 
-          {status === "ready" && activeReport && (
-            <div className="stackv" style={{ marginTop: "8px" }}>
-              <div>
-                <h1>{activeReport.title}</h1>
-                <p className="quiet">
-                  {ac ? `${ac.tail}, ${ac.makeModel}. ` : ""}
-                  Published {formatIsoDate(activeReport.publishedOn, true)}.
-                </p>
-              </div>
-
-              <p className="report-summary">{activeReport.summary}</p>
-
-              <div className="two">
-                <section>
-                  <h2>Completed</h2>
-                  {activeReport.completed.length === 0 ? (
-                    <p className="quiet" style={{ marginTop: "10px" }}>
-                      Nothing listed for this period.
-                    </p>
-                  ) : (
-                    <div className="list" style={{ marginTop: "10px" }}>
-                      {activeReport.completed.map((item) => (
-                        <div key={item}>{item}</div>
-                      ))}
-                    </div>
-                  )}
-                </section>
-
-                <section>
-                  <h2>Coming up</h2>
-                  {activeReport.comingUp.length === 0 ? (
-                    <p className="quiet" style={{ marginTop: "10px" }}>
-                      No upcoming items listed.
-                    </p>
-                  ) : (
-                    <div className="list" style={{ marginTop: "10px" }}>
-                      {activeReport.comingUp.map((item) => (
-                        <div key={item}>{item}</div>
-                      ))}
-                    </div>
-                  )}
-                </section>
-              </div>
-
-              <div className="acts">
-                {!me.isManager && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setModalError("");
-                      setQuestionText("");
-                      setAskModalOpen(true);
-                    }}
-                  >
-                    Ask about this report
-                  </button>
-                )}
-                {activeReport.documentId && (
-                  <button
-                    type="button"
-                    onClick={() => void handleOpenSourceFile(activeReport.documentId!)}
-                  >
-                    Open source file
-                  </button>
-                )}
-              </div>
-
+        {status === "ready" && activeReport && (
+          <div className="stackv">
+            <div className="page-head">
+              <span className="eyebrow">Monthly technical briefing</span>
+              <h1>{activeReport.title}</h1>
               <p className="quiet">
-                This is a summary for you. The official maintenance records stay in the
-                aircraft&apos;s own logs and in CMP.
+                {ac ? `${ac.tail}, ${ac.makeModel}. ` : ""}
+                Published {formatIsoDate(activeReport.publishedOn, true)}.
               </p>
             </div>
-          )}
-        </div>
+
+            <p className="report-summary">{activeReport.summary}</p>
+
+            <div className="two">
+              <section className="section-block">
+                <h2>Completed</h2>
+                {activeReport.completed.length === 0 ? (
+                  <p className="quiet">Nothing listed for this period.</p>
+                ) : (
+                  <div className="list">
+                    {activeReport.completed.map((item) => (
+                      <div key={item}>{item}</div>
+                    ))}
+                  </div>
+                )}
+              </section>
+
+              <section className="section-block">
+                <h2>Coming up</h2>
+                {activeReport.comingUp.length === 0 ? (
+                  <p className="quiet">No upcoming items listed.</p>
+                ) : (
+                  <div className="list">
+                    {activeReport.comingUp.map((item) => (
+                      <div key={item}>{item}</div>
+                    ))}
+                  </div>
+                )}
+              </section>
+            </div>
+
+            <div className="acts">
+              {!me.isManager && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setModalError("");
+                    setQuestionText("");
+                    setAskModalOpen(true);
+                  }}
+                >
+                  Ask about this report
+                </button>
+              )}
+              {activeReport.documentId && (
+                <button
+                  type="button"
+                  onClick={() => void handleOpenSourceFile(activeReport.documentId!)}
+                >
+                  Open source file
+                </button>
+              )}
+            </div>
+
+            <p className="quiet">
+              This is a summary for you. The official maintenance records stay in the
+              aircraft&apos;s own logs and in CMP.
+            </p>
+          </div>
+        )}
 
         <ModalDialog
           open={askModalOpen && activeReport !== null}
@@ -233,7 +228,10 @@ export function ReportsScreen({
 
   return (
     <main className="wrap">
-      <h1>Maintenance reports</h1>
+      <div className="page-head">
+        <span className="eyebrow">Technical briefings</span>
+        <h1>Maintenance reports</h1>
+      </div>
       {status === "loading" && <LoadingState label="Loading maintenance reports..." />}
       {status === "error" && (
         <ErrorState

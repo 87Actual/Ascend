@@ -114,88 +114,87 @@ export function InvoiceScreen({
 
   return (
     <main className="wrap">
-      <div>
-        <button type="button" className="txt" onClick={onBack}>
-          Back to invoices
-        </button>
+      <button type="button" className="txt back-link" onClick={onBack}>
+        Back to invoices
+      </button>
 
-        {status === "loading" && <LoadingState label="Loading invoice..." />}
-        {status === "error" && (
-          <ErrorState
-            title="Could not load invoice"
-            message={errorMsg}
-            onRetry={() => void load()}
-          />
-        )}
+      {status === "loading" && <LoadingState label="Loading invoice..." />}
+      {status === "error" && (
+        <ErrorState
+          title="Could not load invoice"
+          message={errorMsg}
+          onRetry={() => void load()}
+        />
+      )}
 
-        {status === "ready" && invoice && (
-          <>
-            <div className="head">
-              <div>
-                <h1>{formatMoneyCents(invoice.totalCents)}</h1>
-                <p className="quiet">
-                  Invoice {invoice.number} for {tail}.{" "}
-                  {invoice.status === "due"
-                    ? `Due ${formatIsoDate(invoice.dueOn, true)}.`
-                    : `${formatInvoiceStatus(invoice.status)}${invoice.paidOn ? ` ${formatIsoDate(invoice.paidOn, true)}` : ""}.`}
-                </p>
-              </div>
-              {invoice.status === "due" && canPay ? (
-                <button
-                  type="button"
-                  className="primary"
-                  onClick={() => {
-                    setModalError("");
-                    setPaymentResult(null);
-                    setPayModalOpen(true);
-                  }}
-                >
-                  Pay {formatMoneyCents(invoice.totalCents)}
-                </button>
-              ) : (
-                <span className={`tag ${invoice.status === "paid" ? "ok" : "warn"}`}>
-                  {formatInvoiceStatus(invoice.status)}
-                </span>
-              )}
+      {status === "ready" && invoice && (
+        <div className="stackv">
+          <div className="head">
+            <div className="page-head">
+              <span className="eyebrow">Management invoice</span>
+              <h1>{formatMoneyCents(invoice.totalCents)}</h1>
+              <p className="quiet">
+                Invoice {invoice.number} for {tail}.{" "}
+                {invoice.status === "due"
+                  ? `Due ${formatIsoDate(invoice.dueOn, true)}.`
+                  : `${formatInvoiceStatus(invoice.status)}${invoice.paidOn ? ` ${formatIsoDate(invoice.paidOn, true)}` : ""}.`}
+              </p>
             </div>
+            {invoice.status === "due" && canPay ? (
+              <button
+                type="button"
+                className="primary"
+                onClick={() => {
+                  setModalError("");
+                  setPaymentResult(null);
+                  setPayModalOpen(true);
+                }}
+              >
+                Pay {formatMoneyCents(invoice.totalCents)}
+              </button>
+            ) : (
+              <span className={`tag ${invoice.status === "paid" ? "ok" : "warn"}`}>
+                {formatInvoiceStatus(invoice.status)}
+              </span>
+            )}
+          </div>
 
-            <div className="list" style={{ marginTop: "20px" }}>
-              {invoice.lines.map((line) => (
-                <div key={line.id} className="row">
-                  <div>
-                    <strong>{line.description}</strong>
-                    <br />
-                    <span className="quiet">
-                      {formatIsoDate(line.workedOn)}. {formatMinutesAsHours(line.minutes)} at{" "}
-                      {formatMoneyCents(line.rateCents)} an hour
-                    </span>
-                  </div>
-                  <span className="amt">{formatMoneyCents(line.amountCents)}</span>
-                  {!me.isManager &&
-                    (questionedLines[line.id] ? (
-                      <span className="tag">Question sent</span>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setModalError("");
-                          setQuestionText("");
-                          setQuestionLine(line);
-                        }}
-                      >
-                        Question this line
-                      </button>
-                    ))}
+          <div className="list">
+            {invoice.lines.map((line) => (
+              <div key={line.id} className="row">
+                <div>
+                  <strong>{line.description}</strong>
+                  <br />
+                  <span className="quiet">
+                    {formatIsoDate(line.workedOn)}. {formatMinutesAsHours(line.minutes)} at{" "}
+                    {formatMoneyCents(line.rateCents)} an hour
+                  </span>
                 </div>
-              ))}
-            </div>
+                <span className="amt">{formatMoneyCents(line.amountCents)}</span>
+                {!me.isManager &&
+                  (questionedLines[line.id] ? (
+                    <span className="tag">Question sent</span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setModalError("");
+                        setQuestionText("");
+                        setQuestionLine(line);
+                      }}
+                    >
+                      Question this line
+                    </button>
+                  ))}
+              </div>
+            ))}
+          </div>
 
-            <p className="quiet" style={{ marginTop: "16px" }}>
-              Parts and service bought on your card are not on this invoice.
-            </p>
-          </>
-        )}
-      </div>
+          <p className="quiet">
+            Parts and service bought on your card are not on this invoice.
+          </p>
+        </div>
+      )}
 
       <ModalDialog
         open={payModalOpen && invoice !== null}

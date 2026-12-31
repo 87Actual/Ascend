@@ -9,6 +9,7 @@ import {
 } from "../api/client.js";
 import { ModalDialog } from "../components/ModalDialog.js";
 import { EmptyState, ErrorState, LoadingState } from "../components/ScreenState.js";
+import { pulseCardSelection } from "../lib/d3-motion.js";
 import { formatIsoDate, formatMoneyCents } from "../lib/format.js";
 
 interface AgreementScreenProps {
@@ -32,6 +33,12 @@ export function AgreementScreen({
   const [acceptOpen, setAcceptOpen] = useState(false);
   const [acceptError, setAcceptError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [selectedMetric, setSelectedMetric] = useState<string>("rate");
+
+  const selectMetric = useCallback((id: string, el: HTMLElement | null) => {
+    setSelectedMetric(id);
+    pulseCardSelection(el);
+  }, []);
 
   const load = useCallback(async () => {
     setStatus("loading");
@@ -74,7 +81,7 @@ export function AgreementScreen({
   return (
     <main className="wrap">
       <div className="head">
-        <div>
+        <div className="page-head">
           <span className="eyebrow">Service level agreement</span>
           <h1>Aircraft management &amp; technical oversight SLA</h1>
           <p className="quiet">
@@ -134,22 +141,38 @@ export function AgreementScreen({
 
           {/* Commercial summary strip */}
           <div className="sla-strip">
-            <section className="card glass-card">
+            <section
+              className="card glass-card card-selectable"
+              data-selected={selectedMetric === "rate"}
+              onClick={(e) => selectMetric("rate", e.currentTarget)}
+            >
               <span className="eyebrow">Hourly management rate</span>
               <div className="big">{formatMoneyCents(agreement.rateCents)}</div>
               <p className="quiet">Per hour, billed in whole-minute increments</p>
             </section>
-            <section className="card glass-card">
+            <section
+              className="card glass-card card-selectable"
+              data-selected={selectedMetric === "limit"}
+              onClick={(e) => selectMetric("limit", e.currentTarget)}
+            >
               <span className="eyebrow">Card authorization limit</span>
               <div className="big">{formatMoneyCents(agreement.cardLimitCents)}</div>
               <p className="quiet">Per vendor charge without separate approval</p>
             </section>
-            <section className="card glass-card">
+            <section
+              className="card glass-card card-selectable"
+              data-selected={selectedMetric === "portal"}
+              onClick={(e) => selectMetric("portal", e.currentTarget)}
+            >
               <span className="eyebrow">Portal invoicing</span>
               <div className="big">100% portal</div>
               <p className="quiet">All invoices &amp; receipts loaded here</p>
             </section>
-            <section className="card glass-card">
+            <section
+              className="card glass-card card-selectable"
+              data-selected={selectedMetric === "effective"}
+              onClick={(e) => selectMetric("effective", e.currentTarget)}
+            >
               <span className="eyebrow">Effective date</span>
               <div className="big">{formatIsoDate(agreement.effectiveFrom, true)}</div>
               <p className="quiet">Billing email: {client.billingEmail}</p>

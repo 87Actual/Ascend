@@ -101,7 +101,28 @@ export function animateGlassReveal(container: HTMLElement | null): void {
     .ease(easeCubicOut)
     .style("opacity", "1")
     .style("transform", "translateY(0px)")
-    .style("filter", "blur(0px)");
+    .style("filter", "blur(0px)")
+    .on("end", function clearInlineTransform() {
+      select(this).style("transform", null).style("filter", null);
+    });
+}
+
+/**
+ * Smooth D3.js tactile elevation pulse when an executive card is selected.
+ */
+export function pulseCardSelection(cardEl: HTMLElement | null): void {
+  if (!cardEl || prefersReducedMotion()) return;
+  const node = select(cardEl);
+  node.interrupt();
+  node
+    .style("transform", "scale(0.992)")
+    .transition()
+    .duration(260)
+    .ease(easeCubicOut)
+    .style("transform", "scale(1)")
+    .on("end", function clearScale() {
+      select(this).style("transform", null);
+    });
 }
 
 /**

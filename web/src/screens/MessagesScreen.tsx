@@ -148,10 +148,12 @@ export function MessagesScreen({
   if (selectedThreadId && activeThread) {
     return (
       <main className="wrap">
-        <div>
-          <button type="button" className="txt" onClick={() => onSelectThread(null)}>
-            Back to messages
-          </button>
+        <button type="button" className="txt back-link" onClick={() => onSelectThread(null)}>
+          Back to messages
+        </button>
+
+        <div className="page-head">
+          <span className="eyebrow">Direct thread</span>
           <h1>{activeThread.title}</h1>
           <p className="quiet">
             About: {aboutLabel(activeThread)}, {tailFor(activeThread.aircraftId)}
@@ -220,7 +222,10 @@ export function MessagesScreen({
   return (
     <main className="wrap">
       <div className="head">
-        <h1>Messages</h1>
+        <div className="page-head">
+          <span className="eyebrow">Direct channel</span>
+          <h1>Messages</h1>
+        </div>
         {canMessage && aircraft.length > 0 && (
           <button
             type="button"

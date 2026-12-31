@@ -21,7 +21,7 @@ import {
 import { JetHeroSvg } from "../components/JetHeroSvg.js";
 import { ModalDialog } from "../components/ModalDialog.js";
 import { EmptyState, ErrorState, LoadingState } from "../components/ScreenState.js";
-import { animateGlassReveal, animateMoneyCounter } from "../lib/d3-motion.js";
+import { animateGlassReveal, animateMoneyCounter, pulseCardSelection } from "../lib/d3-motion.js";
 import { formatIsoDate, formatMoneyCents } from "../lib/format.js";
 
 interface HomeScreenProps {
@@ -76,6 +76,12 @@ export function HomeScreen({
   const [questionText, setQuestionText] = useState("");
   const [modalError, setModalError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [selectedCard, setSelectedCard] = useState<string>("due");
+
+  const selectCard = useCallback((id: string, el: HTMLElement | null) => {
+    setSelectedCard(id);
+    pulseCardSelection(el);
+  }, []);
 
   const mainRef = useRef<HTMLElement | null>(null);
   const dueCounterRef = useRef<HTMLDivElement | null>(null);
@@ -333,7 +339,11 @@ export function HomeScreen({
 
             <div className="quad">
               {canInvoices && (
-                <section className="card glass-reveal">
+                <section
+                  className="card card-selectable glass-reveal"
+                  data-selected={selectedCard === "due"}
+                  onClick={(e) => selectCard("due", e.currentTarget)}
+                >
                   <span className="eyebrow">Management billing</span>
                   <h3>Amount due</h3>
                   <div ref={dueCounterRef} className="big">
@@ -347,7 +357,10 @@ export function HomeScreen({
                   <button
                     type="button"
                     className={dueInvoices.length > 0 && canPay && !me.isManager ? "primary" : ""}
-                    onClick={() => onNavigate("money")}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onNavigate("money");
+                    }}
                   >
                     {dueInvoices.length > 0 && canPay && !me.isManager
                       ? "Review and pay"
@@ -357,7 +370,11 @@ export function HomeScreen({
               )}
 
               {canSavings && data.savings && (
-                <section className="card glass-reveal">
+                <section
+                  className="card card-selectable glass-reveal"
+                  data-selected={selectedCard === "savings"}
+                  onClick={(e) => selectCard("savings", e.currentTarget)}
+                >
                   <span className="eyebrow">Documented value</span>
                   <h3>Proven savings in {data.savings.year}</h3>
                   <div ref={savingsCounterRef} className="big">
@@ -366,14 +383,24 @@ export function HomeScreen({
                   <p className="quiet">
                     {formatMoneyCents(data.savings.afterFeesCents)} after management fees
                   </p>
-                  <button type="button" onClick={() => onNavigate("savings")}>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onNavigate("savings");
+                    }}
+                  >
                     See the proof
                   </button>
                 </section>
               )}
 
               {canReports && (
-                <section className="card glass-reveal">
+                <section
+                  className="card card-selectable glass-reveal"
+                  data-selected={selectedCard === "report"}
+                  onClick={(e) => selectCard("report", e.currentTarget)}
+                >
                   <span className="eyebrow">Technical brief</span>
                   <h3>Latest report</h3>
                   {latestReport ? (
@@ -385,7 +412,10 @@ export function HomeScreen({
                       </p>
                       <button
                         type="button"
-                        onClick={() => onNavigate("reports", latestReport.id)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onNavigate("reports", latestReport.id);
+                        }}
                       >
                         Read the summary
                       </button>
@@ -396,22 +426,36 @@ export function HomeScreen({
                 </section>
               )}
 
-              <section className="card glass-reveal">
+              <section
+                className="card card-selectable glass-reveal"
+                data-selected={selectedCard === "messages" || (!canInvoices && selectedCard === "due")}
+                onClick={(e) => selectCard("messages", e.currentTarget)}
+              >
                 <span className="eyebrow">Direct channel</span>
                 <h3>Messages</h3>
                 <div className="big">{data.threads.length}</div>
                 <p className="quiet">
                   {data.threads.length === 1 ? "conversation" : "conversations"}
                 </p>
-                <button type="button" onClick={() => onNavigate("messages")}>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onNavigate("messages");
+                  }}
+                >
                   Open messages
                 </button>
               </section>
             </div>
 
             {agreement && (
-              <section className="card glass-reveal">
-                <div className="row" style={{ width: "100%" }}>
+              <section
+                className="card card-selectable glass-reveal"
+                data-selected={selectedCard === "sla"}
+                onClick={(e) => selectCard("sla", e.currentTarget)}
+              >
+                <div className="row row-full">
                   <div>
                     <span className="eyebrow">Active SLA</span>
                     <h3>
@@ -423,7 +467,13 @@ export function HomeScreen({
                       your card on file.
                     </p>
                   </div>
-                  <button type="button" onClick={() => onNavigate("agreement")}>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onNavigate("agreement");
+                    }}
+                  >
                     View SLA contract
                   </button>
                 </div>

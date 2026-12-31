@@ -91,7 +91,7 @@ export function SavingsScreen({ personId, aircraft }: SavingsScreenProps) {
 
       {status === "ready" && summary && (
         <>
-          <div>
+          <div className="page-head">
             <span className="eyebrow">Audited procurement &amp; warranty recovery</span>
             <h1>{formatMoneyCents(summary.provenCents)} in proven savings</h1>
             <p className="quiet">
@@ -108,7 +108,7 @@ export function SavingsScreen({ personId, aircraft }: SavingsScreenProps) {
               year={summary.year}
             />
 
-            <section className="glass-reveal">
+            <section className="stackv glass-reveal">
               {provenItems.length === 0 ? (
                 <EmptyState message="No savings recorded yet." />
               ) : (
@@ -151,9 +151,9 @@ export function SavingsScreen({ personId, aircraft }: SavingsScreenProps) {
               )}
 
               {estimateItems.length > 0 && (
-                <>
-                  <h3 style={{ marginTop: "26px" }}>Estimated, not counted above</h3>
-                  <div className="list" style={{ marginTop: "10px" }}>
+                <div className="section-block">
+                  <h3>Estimated, not counted above</h3>
+                  <div className="list">
                     {estimateItems.map((item) => (
                       <details key={item.id}>
                         <summary>
@@ -179,7 +179,7 @@ export function SavingsScreen({ personId, aircraft }: SavingsScreenProps) {
                       </details>
                     ))}
                   </div>
-                </>
+                </div>
               )}
             </section>
           </div>

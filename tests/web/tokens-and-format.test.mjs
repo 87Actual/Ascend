@@ -53,3 +53,26 @@ test("design/tokens.json parses cleanly with a valid hex brand color", () => {
   assert.ok(tokens.brand.name.length > 0);
   assert.equal(isValidHexColor(tokens.brand.color), true);
 });
+
+test("tokens.css defines luxury contrasting fonts, champagne-gold shimmer, and uniform 8px spacing scale", () => {
+  const css = readFileSync("web/src/styles/tokens.css", "utf8");
+  assert.match(css, /--font-luxury:.*Cormorant Garamond/);
+  assert.match(css, /--font-ui:.*Plus Jakarta Sans/);
+  assert.match(css, /@keyframes champagneShimmer/);
+  assert.match(css, /\[data-selected="true"\]/);
+  assert.match(css, /--space-2:\s*8px;/);
+  assert.match(css, /--space-6:\s*24px;/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+});
+
+test("shareable desktop and mobile prototype preview builds as a self-contained offline artifact with zero third-party calls", () => {
+  const html = readFileSync("prototype/shareable-preview.html", "utf8");
+  assert.match(html, /id="frame-desktop"/);
+  assert.match(html, /id="frame-mobile"/);
+  assert.match(html, /Desktop \+ Mobile/);
+  assert.match(html, /Obsidian Dark/);
+  assert.match(html, /Porcelain Light/);
+  assert.match(html, /data:font\/woff2;base64,/);
+  assert.doesNotMatch(html, /fonts\.googleapis\.com|fonts\.gstatic\.com/);
+  assert.doesNotMatch(html, /localStorage|sessionStorage|indexedDB/);
+});

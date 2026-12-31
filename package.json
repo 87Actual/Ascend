@@ -7,6 +7,7 @@
     "generate:api": "openapi-typescript api/openapi.yaml -o web/src/api/schema.d.ts",
     "typecheck": "tsc --noEmit",
     "build:web": "node scripts/build-web.mjs",
+    "build:preview": "node scripts/build-preview.mjs",
     "watch:web": "node scripts/build-web.mjs --watch",
     "test:web": "node --test tests/web/*.test.mjs",
     "start:test": "node scripts/start-test.mjs"

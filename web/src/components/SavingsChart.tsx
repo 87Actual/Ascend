@@ -31,8 +31,12 @@ export function SavingsChart({
   const positive = afterFeesCents >= 0;
 
   return (
-    <section className="card glass-card glass-reveal" aria-label="Savings versus management fees chart">
-      <div className="row" style={{ width: "100%" }}>
+    <section
+      className="card glass-card glass-reveal"
+      data-selected="true"
+      aria-label="Savings versus management fees chart"
+    >
+      <div className="row row-full">
         <div>
           <span className="eyebrow">{year} Financial Impact</span>
           <h2>Value delivered vs. fees</h2>
