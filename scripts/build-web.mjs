@@ -3,6 +3,7 @@ import { cp, mkdir, rm } from "node:fs/promises";
 import path from "node:path";
 
 const watchMode = process.argv.includes("--watch");
+const devPersonSwitch = process.env.PORTAL_PRODUCTION_BUILD === "1" ? "false" : "true";
 const rootDir = process.cwd();
 const distDir = path.join(rootDir, "dist");
 
@@ -24,6 +25,7 @@ const buildOptions = {
   jsx: "automatic",
   define: {
     "process.env.NODE_ENV": JSON.stringify(watchMode ? "development" : "production"),
+    "process.env.DEV_PERSON_SWITCH": JSON.stringify(devPersonSwitch),
   },
   logLevel: "info",
 };

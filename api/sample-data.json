@@ -1,5 +1,5 @@
 {
- "_note": "Made-up sample data. It matches the prototype and the sample database.",
+ "_note": "Made-up sample data with realistic Part 91 private aviation rates, invoices, card charges, and warranty/MRO savings.",
  "brand": {
   "name": "Your Company",
   "color": "#1746d1"
@@ -36,9 +36,9 @@
    "createdAt": "2026-01-05T00:00:00Z",
    "agreement": {
     "id": "00000005-0000-4000-8000-000000000001",
-    "rateCents": 14000,
-    "cardLimitCents": 100000,
-    "vendors": "Any vendor inside the limit",
+    "rateCents": 32500,
+    "cardLimitCents": 1500000,
+    "vendors": "FAA Part 145 repair stations, OEM parts distributors, and authorized FBOs within the agreed limit",
     "effectiveFrom": "2026-01-05",
     "acceptedAt": "2026-01-05T00:00:00Z"
    },
@@ -103,8 +103,8 @@
    "serial": "Sample 2101",
    "tail": "N012HH",
    "status": "in_service",
-   "statusNote": "No open items reported",
-   "nextDue": "Scheduled inspection due in 38 flight hours",
+   "statusNote": "Ready for dispatch with no open MEL or squawk items",
+   "nextDue": "2C / 24-month airframe inspection due in 38 flight hours",
    "source": "manual",
    "updatedAt": "2026-12-29T18:00:00Z"
   },
@@ -114,8 +114,8 @@
    "serial": "Sample 0545",
    "tail": "N045HH",
    "status": "in_shop",
-   "statusNote": "Avionics repair, expected back Jan 6",
-   "nextDue": "Battery check due Jan 20",
+   "statusNote": "Pro Line 21 AHC-3000 AHRS exchange at Textron Service Center, RTS Jan 6",
+   "nextDue": "Main ship battery capacity check due Jan 20",
    "source": "manual",
    "updatedAt": "2026-12-29T18:00:00Z"
   }
@@ -130,55 +130,55 @@
    "dueOn": "2026-10-14",
    "status": "paid",
    "paidOn": "2026-10-01",
-   "totalCents": 840000,
+   "totalCents": 3900000,
    "lines": [
     {
      "id": "00000007-0000-4000-8000-000000000001",
      "workedOn": "2026-02-10",
-     "description": "Management work, sample month",
-     "minutes": 600,
-     "rateCents": 14000,
-     "amountCents": 140000
+     "description": "Monthly DOM technical oversight, CMP due-list management, and vendor coordination",
+     "minutes": 1200,
+     "rateCents": 32500,
+     "amountCents": 650000
     },
     {
      "id": "00000007-0000-4000-8000-000000000002",
      "workedOn": "2026-03-10",
-     "description": "Management work, sample month",
-     "minutes": 600,
-     "rateCents": 14000,
-     "amountCents": 140000
+     "description": "Monthly DOM technical oversight, CMP due-list management, and vendor coordination",
+     "minutes": 1200,
+     "rateCents": 32500,
+     "amountCents": 650000
     },
     {
      "id": "00000007-0000-4000-8000-000000000003",
      "workedOn": "2026-04-10",
-     "description": "Management work, sample month",
-     "minutes": 600,
-     "rateCents": 14000,
-     "amountCents": 140000
+     "description": "Monthly DOM technical oversight, CMP due-list management, and vendor coordination",
+     "minutes": 1200,
+     "rateCents": 32500,
+     "amountCents": 650000
     },
     {
      "id": "00000007-0000-4000-8000-000000000004",
      "workedOn": "2026-06-10",
-     "description": "Management work, sample month",
-     "minutes": 600,
-     "rateCents": 14000,
-     "amountCents": 140000
+     "description": "Monthly DOM technical oversight, CMP due-list management, and vendor coordination",
+     "minutes": 1200,
+     "rateCents": 32500,
+     "amountCents": 650000
     },
     {
      "id": "00000007-0000-4000-8000-000000000005",
      "workedOn": "2026-07-10",
-     "description": "Management work, sample month",
-     "minutes": 600,
-     "rateCents": 14000,
-     "amountCents": 140000
+     "description": "Monthly DOM technical oversight, CMP due-list management, and vendor coordination",
+     "minutes": 1200,
+     "rateCents": 32500,
+     "amountCents": 650000
     },
     {
      "id": "00000007-0000-4000-8000-000000000006",
      "workedOn": "2026-08-10",
-     "description": "Management work, sample month",
-     "minutes": 600,
-     "rateCents": 14000,
-     "amountCents": 140000
+     "description": "Heated cockpit windshield RFQ, OEM procurement, and on-site installation sign-off",
+     "minutes": 1200,
+     "rateCents": 32500,
+     "amountCents": 650000
     }
    ]
   },
@@ -191,15 +191,15 @@
    "dueOn": "2026-07-14",
    "status": "paid",
    "paidOn": "2026-07-02",
-   "totalCents": 140000,
+   "totalCents": 325000,
    "lines": [
     {
      "id": "00000007-0000-4000-8000-000000000007",
      "workedOn": "2026-06-22",
-     "description": "Managed the scheduled inspection",
+     "description": "Doc 10 / 24-month phase inspection MRO negotiation, squawk audit, and RTS release",
      "minutes": 600,
-     "rateCents": 14000,
-     "amountCents": 140000
+     "rateCents": 32500,
+     "amountCents": 325000
     }
    ]
   },
@@ -212,15 +212,15 @@
    "dueOn": "2026-11-14",
    "status": "paid",
    "paidOn": "2026-11-02",
-   "totalCents": 126000,
+   "totalCents": 682500,
    "lines": [
     {
      "id": "00000007-0000-4000-8000-000000000008",
      "workedOn": "2026-10-08",
-     "description": "Planned the winter maintenance work",
-     "minutes": 540,
-     "rateCents": 14000,
-     "amountCents": 126000
+     "description": "Winter operations readiness, engine trend monitoring review, and 2C heavy-check bid package",
+     "minutes": 1260,
+     "rateCents": 32500,
+     "amountCents": 682500
     }
    ]
   },
@@ -233,23 +233,23 @@
    "dueOn": "2026-12-14",
    "status": "paid",
    "paidOn": "2026-12-04",
-   "totalCents": 147000,
+   "totalCents": 812500,
    "lines": [
     {
      "id": "00000007-0000-4000-8000-000000000009",
      "workedOn": "2026-11-05",
-     "description": "Reviewed the maintenance forecast",
-     "minutes": 270,
-     "rateCents": 14000,
-     "amountCents": 63000
+     "description": "12-month CMP maintenance forecast, AD/SB compliance audit, and capital budget review",
+     "minutes": 900,
+     "rateCents": 32500,
+     "amountCents": 487500
     },
     {
      "id": "00000007-0000-4000-8000-000000000010",
      "workedOn": "2026-11-13",
-     "description": "Managed the landing light replacement",
-     "minutes": 360,
-     "rateCents": 14000,
-     "amountCents": 84000
+     "description": "LED taxi & landing light assembly procurement (8130-3), installation oversight, and logbook entry",
+     "minutes": 600,
+     "rateCents": 32500,
+     "amountCents": 325000
     }
    ]
   },
@@ -262,47 +262,47 @@
    "dueOn": "2027-01-14",
    "status": "due",
    "paidOn": null,
-   "totalCents": 168000,
+   "totalCents": 796250,
    "lines": [
     {
      "id": "00000007-0000-4000-8000-000000000011",
      "workedOn": "2026-12-03",
-     "description": "Booked the inspection slot and agreed the work list",
-     "minutes": 120,
-     "rateCents": 14000,
-     "amountCents": 28000
+     "description": "CMP due-list audit, 2C / 24-month workscope, and Gulfstream Savannah hangar slot reservation",
+     "minutes": 270,
+     "rateCents": 32500,
+     "amountCents": 146250
     },
     {
      "id": "00000007-0000-4000-8000-000000000012",
      "workedOn": "2026-12-08",
-     "description": "Compared tire suppliers and collected three quotes",
-     "minutes": 90,
-     "rateCents": 14000,
-     "amountCents": 21000
+     "description": "Main landing gear tire & brake overhaul kit RFQ across three FAA Part 145 distributors",
+     "minutes": 210,
+     "rateCents": 32500,
+     "amountCents": 113750
     },
     {
      "id": "00000007-0000-4000-8000-000000000013",
      "workedOn": "2026-12-11",
-     "description": "On site for the oxygen system service",
-     "minutes": 240,
-     "rateCents": 14000,
-     "amountCents": 56000
+     "description": "On-site oversight for crew oxygen hydro-test, regulator service, and RVSM pitot-static check",
+     "minutes": 360,
+     "rateCents": 32500,
+     "amountCents": 195000
     },
     {
      "id": "00000007-0000-4000-8000-000000000014",
      "workedOn": "2026-12-16",
-     "description": "Prepared and filed the starter generator warranty claim",
-     "minutes": 150,
-     "rateCents": 14000,
-     "amountCents": 35000
+     "description": "Honeywell HTF7250G starter-generator warranty package, tear-down review, and credit recovery",
+     "minutes": 330,
+     "rateCents": 32500,
+     "amountCents": 178750
     },
     {
      "id": "00000007-0000-4000-8000-000000000015",
      "workedOn": "2026-12-19",
-     "description": "Checked completed work and updated records",
-     "minutes": 120,
-     "rateCents": 14000,
-     "amountCents": 28000
+     "description": "Return-to-service logbook audit, FAA 8130-3 verification, and CMP status reconciliation",
+     "minutes": 300,
+     "rateCents": 32500,
+     "amountCents": 162500
     }
    ]
   },
@@ -315,15 +315,23 @@
    "dueOn": "2027-01-14",
    "status": "due",
    "paidOn": null,
-   "totalCents": 42000,
+   "totalCents": 390000,
    "lines": [
     {
      "id": "00000007-0000-4000-8000-000000000016",
      "workedOn": "2026-12-15",
-     "description": "Arranged the avionics repair and shop visit",
-     "minutes": 180,
-     "rateCents": 14000,
-     "amountCents": 42000
+     "description": "Collins Pro Line 21 AHC-3000 AHRS fault isolation, exchange unit sourcing, and Textron induction",
+     "minutes": 330,
+     "rateCents": 32500,
+     "amountCents": 178750
+    },
+    {
+     "id": "00000007-0000-4000-8000-000000000019",
+     "workedOn": "2026-12-18",
+     "description": "Avionics bench diagnostics oversight, wiring continuity review, and RTS schedule coordination",
+     "minutes": 390,
+     "rateCents": 32500,
+     "amountCents": 211250
     }
    ]
   }
@@ -334,16 +342,16 @@
    "clientId": "00000003-0000-4000-8000-000000000001",
    "aircraftId": "00000004-0000-4000-8000-000000000001",
    "workedOn": "2026-12-22",
-   "minutes": 90,
-   "description": "Followed up on the warranty credit"
+   "minutes": 120,
+   "description": "Followed up on Honeywell MSP starter-generator credit memo and OEM core return"
   },
   {
    "id": "00000007-0000-4000-8000-000000000018",
    "clientId": "00000003-0000-4000-8000-000000000001",
    "aircraftId": "00000004-0000-4000-8000-000000000001",
    "workedOn": "2026-12-29",
-   "minutes": 30,
-   "description": "Ordered main wheel tires"
+   "minutes": 90,
+   "description": "Finalized Dunlop main gear tire & brake overhaul quote package for owner approval"
   }
  ],
  "cardCharges": [
@@ -352,11 +360,11 @@
    "clientId": "00000003-0000-4000-8000-000000000001",
    "aircraftId": "00000004-0000-4000-8000-000000000001",
    "requestedOn": "2026-12-30",
-   "vendor": "Sample Tire Supply",
-   "description": "Two main wheel tires",
+   "vendor": "Duncan Aviation Parts",
+   "description": "Two Dunlop main landing gear tire & brake overhaul kits",
    "category": "parts",
-   "reason": "Tread is near the wear limit. This is the lowest of three quotes.",
-   "amountCents": 148000,
+   "reason": "Main wheel treads are near the 2/32 inch wear limit ahead of the 2C inspection. Lowest of three FAA 8130-3 certified OEM quotes.",
+   "amountCents": 2485000,
    "status": "needs_approval",
    "approval": null,
    "approvedBy": null,
@@ -368,11 +376,11 @@
    "clientId": "00000003-0000-4000-8000-000000000001",
    "aircraftId": "00000004-0000-4000-8000-000000000001",
    "requestedOn": "2026-12-11",
-   "vendor": "Sample Oxygen Service",
-   "description": "Oxygen system service",
+   "vendor": "Jet Aviation Teterboro",
+   "description": "Crew oxygen hydro-test, servicing & RVSM pitot-static check",
    "category": "service",
    "reason": "",
-   "amountCents": 64000,
+   "amountCents": 645000,
    "status": "paid",
    "approval": "within_limit",
    "approvedBy": null,
@@ -384,11 +392,11 @@
    "clientId": "00000003-0000-4000-8000-000000000001",
    "aircraftId": "00000004-0000-4000-8000-000000000002",
    "requestedOn": "2026-12-17",
-   "vendor": "Sample Avionics Shop",
-   "description": "Avionics repair deposit",
+   "vendor": "Textron Aviation Service Center",
+   "description": "Collins Pro Line 21 AHC-3000 exchange deposit & bench diagnostics",
    "category": "service",
    "reason": "",
-   "amountCents": 215000,
+   "amountCents": 2850000,
    "status": "paid",
    "approval": "person",
    "approvedBy": "00000002-0000-4000-8000-000000000002",
@@ -400,11 +408,11 @@
    "clientId": "00000003-0000-4000-8000-000000000001",
    "aircraftId": "00000004-0000-4000-8000-000000000001",
    "requestedOn": "2026-11-13",
-   "vendor": "Sample Parts Co.",
-   "description": "Landing light",
+   "vendor": "StandardAero Parts",
+   "description": "LED taxi & landing light assembly (OEM 8130-3)",
    "category": "parts",
    "reason": "",
-   "amountCents": 38500,
+   "amountCents": 895000,
    "status": "paid",
    "approval": "within_limit",
    "approvedBy": null,
@@ -416,11 +424,11 @@
    "clientId": "00000003-0000-4000-8000-000000000001",
    "aircraftId": "00000004-0000-4000-8000-000000000001",
    "requestedOn": "2026-08-14",
-   "vendor": "Sample Glass and Parts",
-   "description": "Windshield panel",
+   "vendor": "Gulfstream Aerospace Savannah",
+   "description": "Heated cockpit windshield assembly (LH #1 glass, OEM)",
    "category": "parts",
    "reason": "",
-   "amountCents": 2475000,
+   "amountCents": 11850000,
    "status": "paid",
    "approval": "person",
    "approvedBy": "00000002-0000-4000-8000-000000000002",
@@ -432,11 +440,11 @@
    "clientId": "00000003-0000-4000-8000-000000000001",
    "aircraftId": "00000004-0000-4000-8000-000000000002",
    "requestedOn": "2026-06-22",
-   "vendor": "Sample Jet Service",
-   "description": "Scheduled inspection",
+   "vendor": "West Star Aviation",
+   "description": "Citation CJ3+ Doc 10 / 24-month phase inspection",
    "category": "service",
    "reason": "",
-   "amountCents": 790000,
+   "amountCents": 6840000,
    "status": "paid",
    "approval": "person",
    "approvedBy": "00000002-0000-4000-8000-000000000002",
@@ -451,11 +459,11 @@
    "aircraftId": "00000004-0000-4000-8000-000000000001",
    "savedOn": "2026-10-02",
    "kind": "warranty",
-   "description": "Starter generator replaced under warranty",
-   "baselineCents": 1840000,
-   "baselineSource": "Manufacturer price on the claim form",
+   "description": "Honeywell HTF7250G starter-generator & LRU warranty recovery",
+   "baselineCents": 6450000,
+   "baselineSource": "OEM list price on Honeywell warranty credit claim",
    "paidCents": 0,
-   "savedCents": 1840000,
+   "savedCents": 6450000,
    "proofId": "00000008-0000-4000-8000-000000000006"
   },
   {
@@ -464,11 +472,11 @@
    "aircraftId": "00000004-0000-4000-8000-000000000001",
    "savedOn": "2026-08-14",
    "kind": "parts",
-   "description": "Windshield panel",
-   "baselineCents": 3100000,
-   "baselineSource": "Written quote from a second supplier, Aug 10",
-   "paidCents": 2475000,
-   "savedCents": 625000,
+   "description": "Heated cockpit windshield assembly (LH #1 glass)",
+   "baselineCents": 14980000,
+   "baselineSource": "Written OEM retail quote from competing Part 145 MRO, Aug 10",
+   "paidCents": 11850000,
+   "savedCents": 3130000,
    "proofId": "00000008-0000-4000-8000-000000000007"
   },
   {
@@ -477,11 +485,11 @@
    "aircraftId": "00000004-0000-4000-8000-000000000002",
    "savedOn": "2026-06-22",
    "kind": "service",
-   "description": "Scheduled inspection",
-   "baselineCents": 980000,
-   "baselineSource": "Written quote from a second shop, Jun 5",
-   "paidCents": 790000,
-   "savedCents": 190000,
+   "description": "Citation CJ3+ Doc 10 / 24-month phase inspection",
+   "baselineCents": 8950000,
+   "baselineSource": "Written quote from competing OEM service center, Jun 5",
+   "paidCents": 6840000,
+   "savedCents": 2110000,
    "proofId": "00000008-0000-4000-8000-000000000008"
   },
   {
@@ -490,11 +498,11 @@
    "aircraftId": "00000004-0000-4000-8000-000000000001",
    "savedOn": "2026-11-05",
    "kind": "estimate",
-   "description": "Brake wear found early, so no repair away from base",
-   "baselineCents": 400000,
-   "baselineSource": "Manager’s estimate",
+   "description": "Early main brake & shimmy damper wear catch avoided international AOG tech dispatch",
+   "baselineCents": 2200000,
+   "baselineSource": "Director of Maintenance estimate (AOG team travel, overtime, and recovery charter avoided)",
    "paidCents": 0,
-   "savedCents": 400000,
+   "savedCents": 2200000,
    "proofId": null
   }
  ],
@@ -503,15 +511,15 @@
    "id": "00000011-0000-4000-8000-000000000001",
    "clientId": "00000003-0000-4000-8000-000000000001",
    "aircraftId": "00000004-0000-4000-8000-000000000001",
-   "title": "December maintenance report",
-   "summary": "The aircraft is in service with no open items reported. The oxygen system was serviced this month. Two main wheel tires are close to their wear limit and are waiting for your approval.",
+   "title": "December technical oversight report",
+   "summary": "N012HH is dispatch-ready with zero open MELs or deferred squawks. Crew oxygen hydro-testing and RVSM pitot-static checks were completed on schedule at Teterboro. Two Dunlop main landing gear tire and brake overhaul kits are ready for your card authorization ahead of the 2C airframe check.",
    "completed": [
-    "Oxygen system serviced, Dec 11",
-    "Starter generator warranty claim filed, Dec 16"
+    "Crew oxygen hydro-test & RVSM pitot-static recertification at Jet Aviation TEB, Dec 11",
+    "Honeywell HTF7250G starter-generator warranty claim approved ($64,500 recovery), Dec 16"
    ],
    "comingUp": [
-    "Main wheel tires: waiting for approval",
-    "Scheduled inspection: due in 38 flight hours"
+    "Main landing gear tire & brake overhaul kits ($24,850): awaiting owner approval",
+    "2C / 24-month airframe inspection at Gulfstream Savannah: due in 38 flight hours"
    ],
    "publishedOn": "2026-12-29",
    "documentId": null
@@ -520,14 +528,14 @@
    "id": "00000011-0000-4000-8000-000000000002",
    "clientId": "00000003-0000-4000-8000-000000000001",
    "aircraftId": "00000004-0000-4000-8000-000000000002",
-   "title": "December maintenance report",
-   "summary": "The aircraft is in the shop for an avionics repair and is expected back on Jan 6. Nothing else is overdue.",
+   "title": "December technical oversight report",
+   "summary": "N045HH is inducted at Textron Aviation Service Center for a Collins Pro Line 21 AHC-3000 AHRS exchange. Bench testing is complete and return to service is scheduled for Jan 6 with no other overdue items.",
    "completed": [
-    "Avionics fault found and shop booked, Dec 15"
+    "AHC-3000 AHRS fault isolated, exchange unit sourced, and Textron induction completed, Dec 15"
    ],
    "comingUp": [
-    "Avionics repair: expected complete Jan 6",
-    "Battery check: due Jan 20"
+    "Avionics operational flight check & return to service: expected Jan 6",
+    "Main ship battery deep-cycle capacity check: due Jan 20"
    ],
    "publishedOn": "2026-12-29",
    "documentId": null
@@ -536,13 +544,13 @@
    "id": "00000011-0000-4000-8000-000000000003",
    "clientId": "00000003-0000-4000-8000-000000000001",
    "aircraftId": "00000004-0000-4000-8000-000000000001",
-   "title": "November maintenance report",
-   "summary": "One landing light was replaced. No other defects were reported.",
+   "title": "November technical oversight report",
+   "summary": "Replaced the LED taxi and landing light assembly with FAA 8130-3 release documentation and completed the 12-month CMP budget forecast. No airframe or engine defects reported.",
    "completed": [
-    "Landing light replaced, Nov 13"
+    "LED taxi & landing light assembly replaced and signed off, Nov 13"
    ],
    "comingUp": [
-    "Oxygen system service: planned for December"
+    "Crew oxygen hydro-test & RVSM pitot-static check: scheduled for December"
    ],
    "publishedOn": "2026-11-30",
    "documentId": null
@@ -553,7 +561,7 @@
    "id": "00000012-0000-4000-8000-000000000001",
    "clientId": "00000003-0000-4000-8000-000000000001",
    "aircraftId": "00000004-0000-4000-8000-000000000001",
-   "title": "Inspection dates",
+   "title": "2C inspection hangar slot",
    "about": {
     "type": "scheduling",
     "id": null
@@ -565,13 +573,13 @@
      "id": "00000013-0000-4000-8000-000000000001",
      "authorId": "00000002-0000-4000-8000-000000000001",
      "sentAt": "2026-12-28T17:00:00Z",
-     "body": "The shop can take the aircraft Jan 11 or Jan 18. Which suits your travel?"
+     "body": "Gulfstream Savannah can induct N012HH on Jan 11 or Jan 18 for the 2C check. Which aligns with your flight schedule?"
     },
     {
      "id": "00000013-0000-4000-8000-000000000002",
      "authorId": "00000002-0000-4000-8000-000000000002",
      "sentAt": "2026-12-29T18:00:00Z",
-     "body": "I fly on the 12th, so the 18th is better."
+     "body": "We have an Aspen–Teterboro leg on the 12th, so let's lock in Jan 18."
     }
    ]
   },
@@ -579,7 +587,7 @@
    "id": "00000012-0000-4000-8000-000000000002",
    "clientId": "00000003-0000-4000-8000-000000000001",
    "aircraftId": "00000004-0000-4000-8000-000000000002",
-   "title": "Which cost code should this use?",
+   "title": "GL coding for Textron AHRS exchange",
    "about": {
     "type": "invoice",
     "id": "00000006-0000-4000-8000-000000001043"
@@ -591,13 +599,13 @@
      "id": "00000013-0000-4000-8000-000000000003",
      "authorId": "00000002-0000-4000-8000-000000000004",
      "sentAt": "2026-12-22T17:00:00Z",
-     "body": "Should the avionics shop visit go under repairs or upgrades?"
+     "body": "Should the Pro Line 21 AHC-3000 exchange go under unscheduled avionics maintenance or capital upgrades?"
     },
     {
      "id": "00000013-0000-4000-8000-000000000004",
      "authorId": "00000002-0000-4000-8000-000000000001",
      "sentAt": "2026-12-22T19:00:00Z",
-     "body": "Repairs. It fixes an existing fault."
+     "body": "Unscheduled avionics maintenance — it is a like-for-like FAA 8130-3 exchange replacing a faulted unit."
     }
    ]
   }

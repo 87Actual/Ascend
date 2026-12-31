@@ -303,7 +303,7 @@ mod tests {
     async fn dana_figures_match_spec_and_card_approval_never_changes_amount_due() {
         let app = test_app();
 
-        // Check due invoices = $2,100 (210,000 cents)
+        // Check due invoices = $11,862.50 (1,186,250 cents)
         let (st, _, invs) = send(
             &app,
             Method::GET,
@@ -320,9 +320,9 @@ mod tests {
             .iter()
             .map(|i| i["totalCents"].as_i64().unwrap())
             .sum();
-        assert_eq!(due_cents, 210_000);
+        assert_eq!(due_cents, 1_186_250);
 
-        // Check 2026 savings: $26,550 proven, $14,630 fees, $11,920 after fees, $4,000 estimate separate
+        // Check 2026 savings: $116,900 proven, $69,062.50 fees, $47,837.50 after fees, $22,000 estimate separate
         let (st, _, sav) = send(
             &app,
             Method::GET,
@@ -333,12 +333,12 @@ mod tests {
         )
         .await;
         assert_eq!(st, StatusCode::OK);
-        assert_eq!(sav["provenCents"], 2_655_000);
-        assert_eq!(sav["feesCents"], 1_463_000);
-        assert_eq!(sav["afterFeesCents"], 1_192_000);
-        assert_eq!(sav["estimatedCents"], 400_000);
+        assert_eq!(sav["provenCents"], 11_690_000);
+        assert_eq!(sav["feesCents"], 6_906_250);
+        assert_eq!(sav["afterFeesCents"], 4_783_750);
+        assert_eq!(sav["estimatedCents"], 2_200_000);
 
-        // Approve the $1,480 tire charge
+        // Approve the $24,850 Dunlop tire & brake kit charge
         let (st, _, decided) = send(
             &app,
             Method::POST,
@@ -353,7 +353,7 @@ mod tests {
         assert_eq!(decided["approval"], "person");
         assert_eq!(decided["approvedBy"], DANA);
 
-        // Amount due must remain $2,100
+        // Amount due must remain $11,862.50
         let (_, _, invs_after) = send(
             &app,
             Method::GET,
@@ -369,7 +369,7 @@ mod tests {
             .iter()
             .map(|i| i["totalCents"].as_i64().unwrap())
             .sum();
-        assert_eq!(due_after, 210_000);
+        assert_eq!(due_after, 1_186_250);
     }
 
     #[tokio::test]
@@ -411,7 +411,7 @@ mod tests {
         .await;
         assert_eq!(st, StatusCode::FORBIDDEN);
 
-        // Priya (accounting): Dec month-end = $2,100 invoiced + $2,790 card; no savings/reports; can pay once
+        // Priya (accounting): Dec month-end = $11,862.50 invoiced + $34,950 card; no savings/reports; can pay once
         let (st, _, pack) = send(
             &app,
             Method::GET,
@@ -422,8 +422,8 @@ mod tests {
         )
         .await;
         assert_eq!(st, StatusCode::OK);
-        assert_eq!(pack["invoicedCents"], 210_000);
-        assert_eq!(pack["paidByCardCents"], 279_000);
+        assert_eq!(pack["invoicedCents"], 1_186_250);
+        assert_eq!(pack["paidByCardCents"], 3_495_000);
 
         let (_, _, rep_list) = send(
             &app,

@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { formatMinutesAsHours, formatMoneyCents } from "../../web/src/lib/format.ts";
+import {
+  formatCardChargeStatus,
+  formatInvoiceStatus,
+  formatIsoDate,
+  formatMinutesAsHours,
+  formatMoneyCents,
+  formatSavingKind,
+} from "../../web/src/lib/format.ts";
 import { contrastTextForBrand, isValidHexColor, monogramForName } from "../../web/src/lib/tokens.ts";
 
 test("formatMoneyCents formats whole cents accurately and rejects decimals", () => {
@@ -19,6 +26,16 @@ test("formatMinutesAsHours formats whole minutes accurately and rejects non-inte
   assert.equal(formatMinutesAsHours(120), "2 hours");
   assert.throws(() => formatMinutesAsHours(-10), RangeError);
   assert.throws(() => formatMinutesAsHours(1.5), RangeError);
+});
+
+test("formatIsoDate and status label helpers render plain English", () => {
+  assert.equal(formatIsoDate("2027-01-14"), "Jan 14");
+  assert.equal(formatIsoDate("2027-01-14", true), "Jan 14, 2027");
+  assert.equal(formatIsoDate("2026-12-29T18:00:00Z"), "Dec 29");
+  assert.equal(formatInvoiceStatus("due"), "Due");
+  assert.equal(formatCardChargeStatus("needs_approval"), "Needs approval");
+  assert.equal(formatCardChargeStatus("paid"), "Paid by card");
+  assert.equal(formatSavingKind("warranty"), "Warranty recovered");
 });
 
 test("brand token helpers validate hex, compute readable text contrast, and build monograms", () => {
