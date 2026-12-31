@@ -487,6 +487,10 @@ label {
 }
 
 /* Sample data & dev switcher bar */
+:root[data-presentation="clean"] .sample-banner {
+  display: none;
+}
+
 .sample-banner {
   background: rgba(7, 11, 18, 0.95);
   color: #f2f5fa;

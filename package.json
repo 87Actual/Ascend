@@ -8,6 +8,8 @@
     "typecheck": "tsc --noEmit",
     "build:web": "node scripts/build-web.mjs",
     "build:preview": "node scripts/build-preview.mjs",
+    "build:pwa-preview": "node scripts/build-pwa-preview.mjs",
+    "build:pwa-zip": "node scripts/build-pwa-preview.mjs --zip",
     "watch:web": "node scripts/build-web.mjs --watch",
     "test:web": "node --test tests/web/*.test.mjs",
     "start:test": "node scripts/start-test.mjs"

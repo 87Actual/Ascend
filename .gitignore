@@ -1,6 +1,8 @@
 # Build & dependency outputs
 /target/
 /dist/
+/preview-dist/
+/ascend-preview-pwa.zip
 /node_modules/
 /security-hooks/node_modules/
 /security-hooks/app-modules-rust/target/
