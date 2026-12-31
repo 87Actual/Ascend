@@ -4,8 +4,14 @@ import test from "node:test";
 
 test("Vercel Build Output API v3 config enforces strict lockdown headers (connect-src none, self-hosted fonts, no sensors, noindex)", () => {
   const vercelJson = JSON.parse(readFileSync("vercel.json", "utf8"));
+  assert.equal(vercelJson.framework, null);
+  assert.equal(vercelJson.outputDirectory, null);
   assert.equal(vercelJson.buildCommand, "npm run build:pwa-preview");
   assert.equal(vercelJson.installCommand, "npm ci");
+
+  const vercelIgnore = readFileSync(".vercelignore", "utf8");
+  assert.match(vercelIgnore, /^Cargo\.toml$/m);
+  assert.match(vercelIgnore, /^server\/$/m);
 
   assert.equal(existsSync(".vercel/output/config.json"), true);
   assert.equal(existsSync(".vercel/output/static/index.html"), true);

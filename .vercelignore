@@ -1,0 +1,12 @@
+# Exclude backend, database, and local repo artifacts so Vercel deploys pure static PWA only
+Cargo.toml
+Cargo.lock
+server/
+target/
+database/
+security-hooks/
+docs/
+screenshots/
+prototype/
+tests/
+*.zip
