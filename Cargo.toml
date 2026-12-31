@@ -1,0 +1,6 @@
+[workspace]
+members = [
+  "server",
+  "security-hooks/app-modules-rust",
+]
+resolver = "3"

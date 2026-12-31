@@ -1,0 +1,605 @@
+{
+ "_note": "Made-up sample data. It matches the prototype and the sample database.",
+ "brand": {
+  "name": "Your Company",
+  "color": "#1746d1"
+ },
+ "me": {
+  "personId": "00000002-0000-4000-8000-000000000002",
+  "name": "Dana Whitlock",
+  "isManager": false,
+  "access": [
+   {
+    "clientId": "00000003-0000-4000-8000-000000000001",
+    "role": "owner",
+    "active": true,
+    "aircraftIds": [
+     "00000004-0000-4000-8000-000000000001",
+     "00000004-0000-4000-8000-000000000002"
+    ],
+    "permissions": [
+     "invoices",
+     "pay",
+     "approve",
+     "savings",
+     "reports",
+     "messages"
+    ]
+   }
+  ]
+ },
+ "clients": [
+  {
+   "id": "00000003-0000-4000-8000-000000000001",
+   "name": "Halyard Holdings LLC",
+   "billingEmail": "billing@halyard.example",
+   "createdAt": "2026-01-05T00:00:00Z",
+   "agreement": {
+    "id": "00000005-0000-4000-8000-000000000001",
+    "rateCents": 14000,
+    "cardLimitCents": 100000,
+    "vendors": "Any vendor inside the limit",
+    "effectiveFrom": "2026-01-05",
+    "acceptedAt": "2026-01-05T00:00:00Z"
+   },
+   "people": [
+    {
+     "personId": "00000002-0000-4000-8000-000000000002",
+     "name": "Dana Whitlock",
+     "email": "dana@example.com",
+     "role": "owner",
+     "active": true,
+     "aircraftIds": [
+      "00000004-0000-4000-8000-000000000001",
+      "00000004-0000-4000-8000-000000000002"
+     ],
+     "permissions": [
+      "invoices",
+      "pay",
+      "approve",
+      "savings",
+      "reports",
+      "messages"
+     ]
+    },
+    {
+     "personId": "00000002-0000-4000-8000-000000000003",
+     "name": "Marcus Lee",
+     "email": "marcus@example.com",
+     "role": "co_owner",
+     "active": true,
+     "aircraftIds": [
+      "00000004-0000-4000-8000-000000000002"
+     ],
+     "permissions": [
+      "invoices",
+      "savings",
+      "reports",
+      "messages"
+     ]
+    },
+    {
+     "personId": "00000002-0000-4000-8000-000000000004",
+     "name": "Priya Nair",
+     "email": "priya@example.com",
+     "role": "accounting",
+     "active": true,
+     "aircraftIds": [
+      "00000004-0000-4000-8000-000000000001",
+      "00000004-0000-4000-8000-000000000002"
+     ],
+     "permissions": [
+      "invoices",
+      "pay"
+     ]
+    }
+   ]
+  }
+ ],
+ "aircraft": [
+  {
+   "id": "00000004-0000-4000-8000-000000000001",
+   "makeModel": "Gulfstream G280",
+   "serial": "Sample 2101",
+   "tail": "N012HH",
+   "status": "in_service",
+   "statusNote": "No open items reported",
+   "nextDue": "Scheduled inspection due in 38 flight hours",
+   "source": "manual",
+   "updatedAt": "2026-12-29T18:00:00Z"
+  },
+  {
+   "id": "00000004-0000-4000-8000-000000000002",
+   "makeModel": "Citation CJ3+",
+   "serial": "Sample 0545",
+   "tail": "N045HH",
+   "status": "in_shop",
+   "statusNote": "Avionics repair, expected back Jan 6",
+   "nextDue": "Battery check due Jan 20",
+   "source": "manual",
+   "updatedAt": "2026-12-29T18:00:00Z"
+  }
+ ],
+ "invoices": [
+  {
+   "id": "00000006-0000-4000-8000-000000001001",
+   "clientId": "00000003-0000-4000-8000-000000000001",
+   "aircraftId": "00000004-0000-4000-8000-000000000001",
+   "number": 1001,
+   "issuedOn": "2026-09-20",
+   "dueOn": "2026-10-14",
+   "status": "paid",
+   "paidOn": "2026-10-01",
+   "totalCents": 840000,
+   "lines": [
+    {
+     "id": "00000007-0000-4000-8000-000000000001",
+     "workedOn": "2026-02-10",
+     "description": "Management work, sample month",
+     "minutes": 600,
+     "rateCents": 14000,
+     "amountCents": 140000
+    },
+    {
+     "id": "00000007-0000-4000-8000-000000000002",
+     "workedOn": "2026-03-10",
+     "description": "Management work, sample month",
+     "minutes": 600,
+     "rateCents": 14000,
+     "amountCents": 140000
+    },
+    {
+     "id": "00000007-0000-4000-8000-000000000003",
+     "workedOn": "2026-04-10",
+     "description": "Management work, sample month",
+     "minutes": 600,
+     "rateCents": 14000,
+     "amountCents": 140000
+    },
+    {
+     "id": "00000007-0000-4000-8000-000000000004",
+     "workedOn": "2026-06-10",
+     "description": "Management work, sample month",
+     "minutes": 600,
+     "rateCents": 14000,
+     "amountCents": 140000
+    },
+    {
+     "id": "00000007-0000-4000-8000-000000000005",
+     "workedOn": "2026-07-10",
+     "description": "Management work, sample month",
+     "minutes": 600,
+     "rateCents": 14000,
+     "amountCents": 140000
+    },
+    {
+     "id": "00000007-0000-4000-8000-000000000006",
+     "workedOn": "2026-08-10",
+     "description": "Management work, sample month",
+     "minutes": 600,
+     "rateCents": 14000,
+     "amountCents": 140000
+    }
+   ]
+  },
+  {
+   "id": "00000006-0000-4000-8000-000000001002",
+   "clientId": "00000003-0000-4000-8000-000000000001",
+   "aircraftId": "00000004-0000-4000-8000-000000000002",
+   "number": 1002,
+   "issuedOn": "2026-06-25",
+   "dueOn": "2026-07-14",
+   "status": "paid",
+   "paidOn": "2026-07-02",
+   "totalCents": 140000,
+   "lines": [
+    {
+     "id": "00000007-0000-4000-8000-000000000007",
+     "workedOn": "2026-06-22",
+     "description": "Managed the scheduled inspection",
+     "minutes": 600,
+     "rateCents": 14000,
+     "amountCents": 140000
+    }
+   ]
+  },
+  {
+   "id": "00000006-0000-4000-8000-000000001031",
+   "clientId": "00000003-0000-4000-8000-000000000001",
+   "aircraftId": "00000004-0000-4000-8000-000000000001",
+   "number": 1031,
+   "issuedOn": "2026-10-20",
+   "dueOn": "2026-11-14",
+   "status": "paid",
+   "paidOn": "2026-11-02",
+   "totalCents": 126000,
+   "lines": [
+    {
+     "id": "00000007-0000-4000-8000-000000000008",
+     "workedOn": "2026-10-08",
+     "description": "Planned the winter maintenance work",
+     "minutes": 540,
+     "rateCents": 14000,
+     "amountCents": 126000
+    }
+   ]
+  },
+  {
+   "id": "00000006-0000-4000-8000-000000001037",
+   "clientId": "00000003-0000-4000-8000-000000000001",
+   "aircraftId": "00000004-0000-4000-8000-000000000001",
+   "number": 1037,
+   "issuedOn": "2026-11-20",
+   "dueOn": "2026-12-14",
+   "status": "paid",
+   "paidOn": "2026-12-04",
+   "totalCents": 147000,
+   "lines": [
+    {
+     "id": "00000007-0000-4000-8000-000000000009",
+     "workedOn": "2026-11-05",
+     "description": "Reviewed the maintenance forecast",
+     "minutes": 270,
+     "rateCents": 14000,
+     "amountCents": 63000
+    },
+    {
+     "id": "00000007-0000-4000-8000-000000000010",
+     "workedOn": "2026-11-13",
+     "description": "Managed the landing light replacement",
+     "minutes": 360,
+     "rateCents": 14000,
+     "amountCents": 84000
+    }
+   ]
+  },
+  {
+   "id": "00000006-0000-4000-8000-000000001042",
+   "clientId": "00000003-0000-4000-8000-000000000001",
+   "aircraftId": "00000004-0000-4000-8000-000000000001",
+   "number": 1042,
+   "issuedOn": "2026-12-20",
+   "dueOn": "2027-01-14",
+   "status": "due",
+   "paidOn": null,
+   "totalCents": 168000,
+   "lines": [
+    {
+     "id": "00000007-0000-4000-8000-000000000011",
+     "workedOn": "2026-12-03",
+     "description": "Booked the inspection slot and agreed the work list",
+     "minutes": 120,
+     "rateCents": 14000,
+     "amountCents": 28000
+    },
+    {
+     "id": "00000007-0000-4000-8000-000000000012",
+     "workedOn": "2026-12-08",
+     "description": "Compared tire suppliers and collected three quotes",
+     "minutes": 90,
+     "rateCents": 14000,
+     "amountCents": 21000
+    },
+    {
+     "id": "00000007-0000-4000-8000-000000000013",
+     "workedOn": "2026-12-11",
+     "description": "On site for the oxygen system service",
+     "minutes": 240,
+     "rateCents": 14000,
+     "amountCents": 56000
+    },
+    {
+     "id": "00000007-0000-4000-8000-000000000014",
+     "workedOn": "2026-12-16",
+     "description": "Prepared and filed the starter generator warranty claim",
+     "minutes": 150,
+     "rateCents": 14000,
+     "amountCents": 35000
+    },
+    {
+     "id": "00000007-0000-4000-8000-000000000015",
+     "workedOn": "2026-12-19",
+     "description": "Checked completed work and updated records",
+     "minutes": 120,
+     "rateCents": 14000,
+     "amountCents": 28000
+    }
+   ]
+  },
+  {
+   "id": "00000006-0000-4000-8000-000000001043",
+   "clientId": "00000003-0000-4000-8000-000000000001",
+   "aircraftId": "00000004-0000-4000-8000-000000000002",
+   "number": 1043,
+   "issuedOn": "2026-12-20",
+   "dueOn": "2027-01-14",
+   "status": "due",
+   "paidOn": null,
+   "totalCents": 42000,
+   "lines": [
+    {
+     "id": "00000007-0000-4000-8000-000000000016",
+     "workedOn": "2026-12-15",
+     "description": "Arranged the avionics repair and shop visit",
+     "minutes": 180,
+     "rateCents": 14000,
+     "amountCents": 42000
+    }
+   ]
+  }
+ ],
+ "timeEntries": [
+  {
+   "id": "00000007-0000-4000-8000-000000000017",
+   "clientId": "00000003-0000-4000-8000-000000000001",
+   "aircraftId": "00000004-0000-4000-8000-000000000001",
+   "workedOn": "2026-12-22",
+   "minutes": 90,
+   "description": "Followed up on the warranty credit"
+  },
+  {
+   "id": "00000007-0000-4000-8000-000000000018",
+   "clientId": "00000003-0000-4000-8000-000000000001",
+   "aircraftId": "00000004-0000-4000-8000-000000000001",
+   "workedOn": "2026-12-29",
+   "minutes": 30,
+   "description": "Ordered main wheel tires"
+  }
+ ],
+ "cardCharges": [
+  {
+   "id": "00000009-0000-4000-8000-000000000001",
+   "clientId": "00000003-0000-4000-8000-000000000001",
+   "aircraftId": "00000004-0000-4000-8000-000000000001",
+   "requestedOn": "2026-12-30",
+   "vendor": "Sample Tire Supply",
+   "description": "Two main wheel tires",
+   "category": "parts",
+   "reason": "Tread is near the wear limit. This is the lowest of three quotes.",
+   "amountCents": 148000,
+   "status": "needs_approval",
+   "approval": null,
+   "approvedBy": null,
+   "approvedAt": null,
+   "receiptId": null
+  },
+  {
+   "id": "00000009-0000-4000-8000-000000000002",
+   "clientId": "00000003-0000-4000-8000-000000000001",
+   "aircraftId": "00000004-0000-4000-8000-000000000001",
+   "requestedOn": "2026-12-11",
+   "vendor": "Sample Oxygen Service",
+   "description": "Oxygen system service",
+   "category": "service",
+   "reason": "",
+   "amountCents": 64000,
+   "status": "paid",
+   "approval": "within_limit",
+   "approvedBy": null,
+   "approvedAt": "2026-12-11T12:00:00Z",
+   "receiptId": "00000008-0000-4000-8000-000000000001"
+  },
+  {
+   "id": "00000009-0000-4000-8000-000000000003",
+   "clientId": "00000003-0000-4000-8000-000000000001",
+   "aircraftId": "00000004-0000-4000-8000-000000000002",
+   "requestedOn": "2026-12-17",
+   "vendor": "Sample Avionics Shop",
+   "description": "Avionics repair deposit",
+   "category": "service",
+   "reason": "",
+   "amountCents": 215000,
+   "status": "paid",
+   "approval": "person",
+   "approvedBy": "00000002-0000-4000-8000-000000000002",
+   "approvedAt": "2026-12-17T12:00:00Z",
+   "receiptId": "00000008-0000-4000-8000-000000000002"
+  },
+  {
+   "id": "00000009-0000-4000-8000-000000000004",
+   "clientId": "00000003-0000-4000-8000-000000000001",
+   "aircraftId": "00000004-0000-4000-8000-000000000001",
+   "requestedOn": "2026-11-13",
+   "vendor": "Sample Parts Co.",
+   "description": "Landing light",
+   "category": "parts",
+   "reason": "",
+   "amountCents": 38500,
+   "status": "paid",
+   "approval": "within_limit",
+   "approvedBy": null,
+   "approvedAt": "2026-11-13T12:00:00Z",
+   "receiptId": "00000008-0000-4000-8000-000000000003"
+  },
+  {
+   "id": "00000009-0000-4000-8000-000000000005",
+   "clientId": "00000003-0000-4000-8000-000000000001",
+   "aircraftId": "00000004-0000-4000-8000-000000000001",
+   "requestedOn": "2026-08-14",
+   "vendor": "Sample Glass and Parts",
+   "description": "Windshield panel",
+   "category": "parts",
+   "reason": "",
+   "amountCents": 2475000,
+   "status": "paid",
+   "approval": "person",
+   "approvedBy": "00000002-0000-4000-8000-000000000002",
+   "approvedAt": "2026-08-14T12:00:00Z",
+   "receiptId": "00000008-0000-4000-8000-000000000004"
+  },
+  {
+   "id": "00000009-0000-4000-8000-000000000006",
+   "clientId": "00000003-0000-4000-8000-000000000001",
+   "aircraftId": "00000004-0000-4000-8000-000000000002",
+   "requestedOn": "2026-06-22",
+   "vendor": "Sample Jet Service",
+   "description": "Scheduled inspection",
+   "category": "service",
+   "reason": "",
+   "amountCents": 790000,
+   "status": "paid",
+   "approval": "person",
+   "approvedBy": "00000002-0000-4000-8000-000000000002",
+   "approvedAt": "2026-06-22T12:00:00Z",
+   "receiptId": "00000008-0000-4000-8000-000000000005"
+  }
+ ],
+ "savings": [
+  {
+   "id": "00000010-0000-4000-8000-000000000001",
+   "clientId": "00000003-0000-4000-8000-000000000001",
+   "aircraftId": "00000004-0000-4000-8000-000000000001",
+   "savedOn": "2026-10-02",
+   "kind": "warranty",
+   "description": "Starter generator replaced under warranty",
+   "baselineCents": 1840000,
+   "baselineSource": "Manufacturer price on the claim form",
+   "paidCents": 0,
+   "savedCents": 1840000,
+   "proofId": "00000008-0000-4000-8000-000000000006"
+  },
+  {
+   "id": "00000010-0000-4000-8000-000000000002",
+   "clientId": "00000003-0000-4000-8000-000000000001",
+   "aircraftId": "00000004-0000-4000-8000-000000000001",
+   "savedOn": "2026-08-14",
+   "kind": "parts",
+   "description": "Windshield panel",
+   "baselineCents": 3100000,
+   "baselineSource": "Written quote from a second supplier, Aug 10",
+   "paidCents": 2475000,
+   "savedCents": 625000,
+   "proofId": "00000008-0000-4000-8000-000000000007"
+  },
+  {
+   "id": "00000010-0000-4000-8000-000000000003",
+   "clientId": "00000003-0000-4000-8000-000000000001",
+   "aircraftId": "00000004-0000-4000-8000-000000000002",
+   "savedOn": "2026-06-22",
+   "kind": "service",
+   "description": "Scheduled inspection",
+   "baselineCents": 980000,
+   "baselineSource": "Written quote from a second shop, Jun 5",
+   "paidCents": 790000,
+   "savedCents": 190000,
+   "proofId": "00000008-0000-4000-8000-000000000008"
+  },
+  {
+   "id": "00000010-0000-4000-8000-000000000004",
+   "clientId": "00000003-0000-4000-8000-000000000001",
+   "aircraftId": "00000004-0000-4000-8000-000000000001",
+   "savedOn": "2026-11-05",
+   "kind": "estimate",
+   "description": "Brake wear found early, so no repair away from base",
+   "baselineCents": 400000,
+   "baselineSource": "Manager’s estimate",
+   "paidCents": 0,
+   "savedCents": 400000,
+   "proofId": null
+  }
+ ],
+ "reports": [
+  {
+   "id": "00000011-0000-4000-8000-000000000001",
+   "clientId": "00000003-0000-4000-8000-000000000001",
+   "aircraftId": "00000004-0000-4000-8000-000000000001",
+   "title": "December maintenance report",
+   "summary": "The aircraft is in service with no open items reported. The oxygen system was serviced this month. Two main wheel tires are close to their wear limit and are waiting for your approval.",
+   "completed": [
+    "Oxygen system serviced, Dec 11",
+    "Starter generator warranty claim filed, Dec 16"
+   ],
+   "comingUp": [
+    "Main wheel tires: waiting for approval",
+    "Scheduled inspection: due in 38 flight hours"
+   ],
+   "publishedOn": "2026-12-29",
+   "documentId": null
+  },
+  {
+   "id": "00000011-0000-4000-8000-000000000002",
+   "clientId": "00000003-0000-4000-8000-000000000001",
+   "aircraftId": "00000004-0000-4000-8000-000000000002",
+   "title": "December maintenance report",
+   "summary": "The aircraft is in the shop for an avionics repair and is expected back on Jan 6. Nothing else is overdue.",
+   "completed": [
+    "Avionics fault found and shop booked, Dec 15"
+   ],
+   "comingUp": [
+    "Avionics repair: expected complete Jan 6",
+    "Battery check: due Jan 20"
+   ],
+   "publishedOn": "2026-12-29",
+   "documentId": null
+  },
+  {
+   "id": "00000011-0000-4000-8000-000000000003",
+   "clientId": "00000003-0000-4000-8000-000000000001",
+   "aircraftId": "00000004-0000-4000-8000-000000000001",
+   "title": "November maintenance report",
+   "summary": "One landing light was replaced. No other defects were reported.",
+   "completed": [
+    "Landing light replaced, Nov 13"
+   ],
+   "comingUp": [
+    "Oxygen system service: planned for December"
+   ],
+   "publishedOn": "2026-11-30",
+   "documentId": null
+  }
+ ],
+ "threads": [
+  {
+   "id": "00000012-0000-4000-8000-000000000001",
+   "clientId": "00000003-0000-4000-8000-000000000001",
+   "aircraftId": "00000004-0000-4000-8000-000000000001",
+   "title": "Inspection dates",
+   "about": {
+    "type": "scheduling",
+    "id": null
+   },
+   "requestedDate": "2027-01-18",
+   "dateStatus": "requested",
+   "messages": [
+    {
+     "id": "00000013-0000-4000-8000-000000000001",
+     "authorId": "00000002-0000-4000-8000-000000000001",
+     "sentAt": "2026-12-28T17:00:00Z",
+     "body": "The shop can take the aircraft Jan 11 or Jan 18. Which suits your travel?"
+    },
+    {
+     "id": "00000013-0000-4000-8000-000000000002",
+     "authorId": "00000002-0000-4000-8000-000000000002",
+     "sentAt": "2026-12-29T18:00:00Z",
+     "body": "I fly on the 12th, so the 18th is better."
+    }
+   ]
+  },
+  {
+   "id": "00000012-0000-4000-8000-000000000002",
+   "clientId": "00000003-0000-4000-8000-000000000001",
+   "aircraftId": "00000004-0000-4000-8000-000000000002",
+   "title": "Which cost code should this use?",
+   "about": {
+    "type": "invoice",
+    "id": "00000006-0000-4000-8000-000000001043"
+   },
+   "requestedDate": null,
+   "dateStatus": null,
+   "messages": [
+    {
+     "id": "00000013-0000-4000-8000-000000000003",
+     "authorId": "00000002-0000-4000-8000-000000000004",
+     "sentAt": "2026-12-22T17:00:00Z",
+     "body": "Should the avionics shop visit go under repairs or upgrades?"
+    },
+    {
+     "id": "00000013-0000-4000-8000-000000000004",
+     "authorId": "00000002-0000-4000-8000-000000000001",
+     "sentAt": "2026-12-22T19:00:00Z",
+     "body": "Repairs. It fixes an existing fault."
+    }
+   ]
+  }
+ ]
+}

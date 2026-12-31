@@ -1,0 +1,29 @@
+# Build & dependency outputs
+/target/
+/dist/
+/node_modules/
+/security-hooks/node_modules/
+/security-hooks/app-modules-rust/target/
+/web/src/api/schema.d.ts
+
+# Terraform / OpenTofu state (sensitive, never commit)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+/security-hooks/preview/
+
+# Test & coverage artifacts
+/playwright-report/
+/test-results/
+
+# Secrets & local env
+.env
+.env.*
+!.env.example
+customer-data/
+customer-exports/
+
+# OS / editor
+.DS_Store
+*.swp

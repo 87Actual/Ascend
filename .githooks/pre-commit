@@ -1,0 +1,4 @@
+#!/bin/sh
+# Written by security-hooks/hooks.tf. Edit that file, not this one.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+exec node security-hooks/scripts/secret-and-library-scan.mjs --staged

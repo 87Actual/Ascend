@@ -1,0 +1,2877 @@
+openapi: 3.1.0
+info:
+  title: Aircraft owner portal API
+  version: 1.0.0
+  description: 'The outlet between the portal and whatever sits behind it. Release 1 answers from the portal''s
+    own database. A future OS can answer the same calls and the screens will not change.
+
+
+    Rules for every call: money is whole cents, time is whole minutes, dates are YYYY-MM-DD, ids are UUIDs. The
+    server decides what the caller may see; the screen only hides what the server already refuses. Lists return
+    at most 200 items, newest first. No call accepts or returns a card number.'
+servers:
+- url: /api/v1
+security:
+- session: []
+tags:
+- name: Setup
+- name: Clients
+- name: Aircraft
+- name: Billing
+- name: Card charges
+- name: Savings and reports
+- name: Messages
+- name: Documents
+paths:
+  /brand:
+    get:
+      operationId: getBrand
+      summary: Name and color to show
+      tags:
+      - Setup
+      description: 'Who: anyone, before sign-in too'
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Brand'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+    put:
+      operationId: setBrand
+      summary: Change name and color
+      tags:
+      - Setup
+      description: 'Who: aircraft manager'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Brand'
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Brand'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Signed in, but not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Already done, or changed meanwhile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /me:
+    get:
+      operationId: getMe
+      summary: Who is signed in and what they may do
+      tags:
+      - Setup
+      description: 'Who: anyone signed in'
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /clients:
+    get:
+      operationId: listClients
+      summary: Clients the caller belongs to or manages
+      tags:
+      - Clients
+      description: 'Who: anyone signed in'
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Client'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: createClient
+      summary: 'Onboard a client: record, aircraft, people and terms together'
+      tags:
+      - Clients
+      description: 'Who: aircraft manager'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Same key, same result. Stops double clicks and retries from acting twice.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewClient'
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Client'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Signed in, but not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Already done, or changed meanwhile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /clients/{clientId}:
+    get:
+      operationId: getClient
+      summary: One client record
+      tags:
+      - Clients
+      description: 'Who: that client, or the manager'
+      parameters:
+      - name: clientId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Client'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /clients/{clientId}/activity:
+    get:
+      operationId: getActivity
+      summary: Timeline of everything attached to the client
+      tags:
+      - Clients
+      description: 'Who: aircraft manager'
+      parameters:
+      - name: clientId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Activity'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /clients/{clientId}/people:
+    post:
+      operationId: addPerson
+      summary: Add a person and send an invite
+      tags:
+      - Clients
+      description: 'Who: aircraft manager'
+      parameters:
+      - name: clientId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Same key, same result. Stops double clicks and retries from acting twice.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewPerson'
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Person'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Signed in, but not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Already done, or changed meanwhile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /clients/{clientId}/people/{personId}/access:
+    put:
+      operationId: setAccess
+      summary: Change what a person sees and does. Applies at once
+      tags:
+      - Clients
+      description: 'Who: aircraft manager'
+      parameters:
+      - name: clientId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: personId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetAccess'
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Person'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Signed in, but not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Already done, or changed meanwhile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /agreements/{agreementId}/accept:
+    post:
+      operationId: acceptAgreement
+      summary: Client accepts the rate and card limit
+      tags:
+      - Clients
+      description: 'Who: the client''s owner'
+      parameters:
+      - name: agreementId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '204':
+          description: Done
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Signed in, but not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Already done, or changed meanwhile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /clients/{clientId}/export:
+    get:
+      operationId: exportClient
+      summary: Everything held for this client, as one archive
+      tags:
+      - Clients
+      description: 'Who: the client''s owner, or the manager'
+      parameters:
+      - name: clientId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/zip:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /aircraft:
+    get:
+      operationId: listAircraft
+      summary: Aircraft the caller may see
+      tags:
+      - Aircraft
+      description: 'Who: anyone signed in'
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Aircraft'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /aircraft/{aircraftId}:
+    patch:
+      operationId: updateAircraft
+      summary: Update status, notes or tail number
+      tags:
+      - Aircraft
+      description: 'Who: aircraft manager'
+      parameters:
+      - name: aircraftId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AircraftUpdate'
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Aircraft'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Signed in, but not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Already done, or changed meanwhile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /time-entries:
+    get:
+      operationId: listTimeEntries
+      summary: Hours not invoiced yet
+      tags:
+      - Billing
+      description: 'Who: aircraft manager'
+      parameters:
+      - name: aircraftId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TimeEntry'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: addTimeEntry
+      summary: Log time
+      tags:
+      - Billing
+      description: 'Who: aircraft manager'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Same key, same result. Stops double clicks and retries from acting twice.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewTimeEntry'
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimeEntry'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Signed in, but not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Already done, or changed meanwhile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /invoices:
+    get:
+      operationId: listInvoices
+      summary: Invoices, newest first
+      tags:
+      - Billing
+      description: 'Who: anyone with "invoices" for that aircraft, and the manager'
+      parameters:
+      - name: aircraftId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - due
+          - processing
+          - paid
+          - void
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Invoice'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: sendInvoice
+      summary: Bill the open hours for one aircraft
+      tags:
+      - Billing
+      description: 'Who: aircraft manager'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Same key, same result. Stops double clicks and retries from acting twice.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewInvoice'
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Signed in, but not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Already done, or changed meanwhile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /invoices/{invoiceId}:
+    get:
+      operationId: getInvoice
+      summary: One invoice with its lines
+      tags:
+      - Billing
+      description: 'Who: anyone with "invoices" for that aircraft, and the manager'
+      parameters:
+      - name: invoiceId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /invoices/{invoiceId}/payments:
+    post:
+      operationId: startPayment
+      summary: Start paying. Returns the processor's own page to open
+      tags:
+      - Billing
+      description: 'Who: people with "pay" for that aircraft. Not the manager'
+      parameters:
+      - name: invoiceId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Same key, same result. Stops double clicks and retries from acting twice.
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  paymentId:
+                    type: string
+                    format: uuid
+                  checkoutUrl:
+                    type: string
+                    format: uri
+                required:
+                - paymentId
+                - checkoutUrl
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Signed in, but not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Already done, or changed meanwhile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /webhooks/payments:
+    post:
+      operationId: paymentWebhook
+      summary: The processor reports a result. Verify its signature before reading anything
+      tags:
+      - Billing
+      description: 'Who: the payment processor only'
+      responses:
+        '204':
+          description: Done
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Signed in, but not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Already done, or changed meanwhile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: Shape is set by the chosen processor.
+  /card-charges:
+    get:
+      operationId: listCardCharges
+      summary: Charges on the client's card
+      tags:
+      - Card charges
+      description: 'Who: anyone with "invoices" or "approve" for that aircraft, and the manager'
+      parameters:
+      - name: aircraftId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - needs_approval
+          - approved
+          - declined
+          - paid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CardCharge'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: requestCardCharge
+      summary: Record a planned charge. Inside the limit it is approved by the agreement
+      tags:
+      - Card charges
+      description: 'Who: aircraft manager'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Same key, same result. Stops double clicks and retries from acting twice.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewCardCharge'
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardCharge'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Signed in, but not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Already done, or changed meanwhile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /card-charges/{chargeId}/decision:
+    post:
+      operationId: decideCardCharge
+      summary: Approve or decline
+      tags:
+      - Card charges
+      description: 'Who: people with "approve" for that aircraft. Not the manager'
+      parameters:
+      - name: chargeId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardCharge'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Signed in, but not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Already done, or changed meanwhile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                approve:
+                  type: boolean
+              required:
+              - approve
+  /card-charges/{chargeId}/receipt:
+    post:
+      operationId: fileReceipt
+      summary: Attach the receipt and mark it paid by card
+      tags:
+      - Card charges
+      description: 'Who: aircraft manager'
+      parameters:
+      - name: chargeId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardCharge'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Signed in, but not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Already done, or changed meanwhile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                documentId:
+                  type: string
+                  format: uuid
+              required:
+              - documentId
+  /savings:
+    get:
+      operationId: getSavings
+      summary: Yearly savings, fees and the difference
+      tags:
+      - Savings and reports
+      description: 'Who: anyone with "savings" for that aircraft, and the manager'
+      parameters:
+      - name: year
+        in: query
+        required: true
+        schema:
+          type: integer
+      - name: aircraftId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SavingsSummary'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: addSaving
+      summary: Record a saving with its proof
+      tags:
+      - Savings and reports
+      description: 'Who: aircraft manager'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Same key, same result. Stops double clicks and retries from acting twice.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewSaving'
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Saving'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Signed in, but not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Already done, or changed meanwhile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /reports:
+    get:
+      operationId: listReports
+      summary: Maintenance reports, newest first
+      tags:
+      - Savings and reports
+      description: 'Who: anyone with "reports" for that aircraft, and the manager'
+      parameters:
+      - name: aircraftId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Report'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: publishReport
+      summary: Publish a report
+      tags:
+      - Savings and reports
+      description: 'Who: aircraft manager'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Same key, same result. Stops double clicks and retries from acting twice.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewReport'
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Signed in, but not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Already done, or changed meanwhile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /reports/{reportId}:
+    get:
+      operationId: getReport
+      summary: One report
+      tags:
+      - Savings and reports
+      description: 'Who: anyone with "reports" for that aircraft, and the manager'
+      parameters:
+      - name: reportId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /month-end:
+    get:
+      operationId: getMonthEnd
+      summary: Month-end package for accounting
+      tags:
+      - Billing
+      description: 'Who: anyone with "invoices" for that aircraft, and the manager'
+      parameters:
+      - name: month
+        in: query
+        required: true
+        schema:
+          type: string
+          pattern: ^\d{4}-\d{2}$
+      - name: aircraftId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MonthEnd'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /threads:
+    get:
+      operationId: listThreads
+      summary: Conversations. Billing ones need "invoices", all others need "messages"
+      tags:
+      - Messages
+      description: 'Who: by topic, as the summary says'
+      parameters:
+      - name: aircraftId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Thread'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: startThread
+      summary: Start a conversation, with a requested date if needed
+      tags:
+      - Messages
+      description: 'Who: same as reading'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Same key, same result. Stops double clicks and retries from acting twice.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewThread'
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Thread'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Signed in, but not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Already done, or changed meanwhile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /threads/{threadId}/messages:
+    post:
+      operationId: sendMessage
+      summary: Reply
+      tags:
+      - Messages
+      description: 'Who: same as reading'
+      parameters:
+      - name: threadId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Same key, same result. Stops double clicks and retries from acting twice.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewMessage'
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Signed in, but not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Already done, or changed meanwhile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /threads/{threadId}/confirm-date:
+    post:
+      operationId: confirmDate
+      summary: Confirm the requested date
+      tags:
+      - Messages
+      description: 'Who: aircraft manager'
+      parameters:
+      - name: threadId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Thread'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Signed in, but not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Already done, or changed meanwhile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /documents:
+    post:
+      operationId: uploadDocument
+      summary: Upload a receipt, proof or report
+      tags:
+      - Documents
+      description: 'Who: aircraft manager'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Same key, same result. Stops double clicks and retries from acting twice.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NewDocument'
+      responses:
+        '201':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                required:
+                - id
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Signed in, but not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Already done, or changed meanwhile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /documents/{documentId}/link:
+    get:
+      operationId: getDocumentLink
+      summary: A private link that stops working within five minutes
+      tags:
+      - Documents
+      description: 'Who: anyone who may see the item it belongs to'
+      parameters:
+      - name: documentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Done
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  url:
+                    type: string
+                    format: uri
+                  expiresAt:
+                    type: string
+                    format: date-time
+                required:
+                - url
+                - expiresAt
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found, or not yours to know about
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Something in the request is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: __Host-session
+      description: Set by the server after sign-in. Browser scripts cannot read it.
+  schemas:
+    Permission:
+      type: string
+      enum:
+      - invoices
+      - pay
+      - approve
+      - savings
+      - reports
+      - messages
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+          enum:
+          - not_signed_in
+          - not_found
+          - not_allowed
+          - invalid
+          - conflict
+          - too_many_requests
+          - server_error
+        message:
+          type: string
+          description: Plain English, safe to show to the user.
+        requestId:
+          type: string
+      required:
+      - code
+      - message
+      - requestId
+      description: Every failure uses this shape. Never include internal details.
+    Brand:
+      type: object
+      properties:
+        name:
+          type: string
+        color:
+          type: string
+          pattern: ^#[0-9a-f]{6}$
+      required:
+      - name
+      - color
+    Access:
+      type: object
+      properties:
+        clientId:
+          type: string
+          format: uuid
+        role:
+          type: string
+          enum:
+          - owner
+          - co_owner
+          - accounting
+          - assistant
+        active:
+          type: boolean
+        aircraftIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        permissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Permission'
+      required:
+      - clientId
+      - role
+      - active
+      - aircraftIds
+      - permissions
+      description: What one person may see and do for one client.
+    Me:
+      type: object
+      properties:
+        personId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        isManager:
+          type: boolean
+        access:
+          type: array
+          items:
+            $ref: '#/components/schemas/Access'
+      required:
+      - personId
+      - name
+      - isManager
+      - access
+    Agreement:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        rateCents:
+          type: integer
+          minimum: 0
+          description: Whole cents. 168000 means $1,680.00.
+        cardLimitCents:
+          type: integer
+          minimum: 0
+          description: Whole cents. 168000 means $1,680.00.
+        vendors:
+          type: string
+        effectiveFrom:
+          type: string
+          format: date
+        acceptedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      required:
+      - id
+      - rateCents
+      - cardLimitCents
+      - vendors
+      - effectiveFrom
+      - acceptedAt
+    Person:
+      type: object
+      properties:
+        personId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum:
+          - owner
+          - co_owner
+          - accounting
+          - assistant
+        active:
+          type: boolean
+        aircraftIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        permissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Permission'
+      required:
+      - personId
+      - name
+      - email
+      - role
+      - active
+      - aircraftIds
+      - permissions
+    Client:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        billingEmail:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        agreement:
+          $ref: '#/components/schemas/Agreement'
+        people:
+          type: array
+          items:
+            $ref: '#/components/schemas/Person'
+      required:
+      - id
+      - name
+      - billingEmail
+      - createdAt
+      - agreement
+      - people
+      description: The one record everything attaches to. Clients see themselves only; people is empty unless the
+        caller is the manager.
+    Aircraft:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        makeModel:
+          type: string
+        serial:
+          type: string
+        tail:
+          type: string
+        status:
+          type: string
+          enum:
+          - in_service
+          - in_shop
+        statusNote:
+          type: string
+        nextDue:
+          type: string
+        source:
+          type: string
+          enum:
+          - manual
+          - jet_insight
+          - cmp
+          - os
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+      - id
+      - makeModel
+      - serial
+      - tail
+      - status
+      - statusNote
+      - nextDue
+      - source
+      - updatedAt
+      description: source says where the status came from. It is always manual in release 1.
+    TimeEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        clientId:
+          type: string
+          format: uuid
+        aircraftId:
+          type: string
+          format: uuid
+        workedOn:
+          type: string
+          format: date
+        minutes:
+          type: integer
+          minimum: 1
+          maximum: 1440
+        description:
+          type: string
+      required:
+      - id
+      - clientId
+      - aircraftId
+      - workedOn
+      - minutes
+      - description
+      description: Hours not invoiced yet. Manager only.
+    InvoiceLine:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        workedOn:
+          type: string
+          format: date
+        description:
+          type: string
+        minutes:
+          type: integer
+          minimum: 1
+        rateCents:
+          type: integer
+          minimum: 0
+          description: Whole cents. 168000 means $1,680.00.
+        amountCents:
+          type: integer
+          minimum: 0
+          description: Whole cents. 168000 means $1,680.00.
+      required:
+      - id
+      - workedOn
+      - description
+      - minutes
+      - rateCents
+      - amountCents
+    Invoice:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        clientId:
+          type: string
+          format: uuid
+        aircraftId:
+          type: string
+          format: uuid
+        number:
+          type: integer
+        issuedOn:
+          type: string
+          format: date
+        dueOn:
+          type: string
+          format: date
+        status:
+          type: string
+          enum:
+          - due
+          - processing
+          - paid
+          - void
+        paidOn:
+          type:
+          - string
+          - 'null'
+          format: date
+        totalCents:
+          type: integer
+          minimum: 0
+          description: Whole cents. 168000 means $1,680.00.
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/InvoiceLine'
+      required:
+      - id
+      - clientId
+      - aircraftId
+      - number
+      - issuedOn
+      - dueOn
+      - status
+      - paidOn
+      - totalCents
+      - lines
+      description: Management hours only. Never contains parts or service bought on the client's card.
+    CardCharge:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        clientId:
+          type: string
+          format: uuid
+        aircraftId:
+          type: string
+          format: uuid
+        requestedOn:
+          type: string
+          format: date
+        vendor:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+          enum:
+          - parts
+          - service
+        reason:
+          type: string
+        amountCents:
+          type: integer
+          minimum: 0
+          description: Whole cents. 168000 means $1,680.00.
+        status:
+          type: string
+          enum:
+          - needs_approval
+          - approved
+          - declined
+          - paid
+        approval:
+          enum:
+          - within_limit
+          - person
+          - null
+        approvedBy:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        approvedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        receiptId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+      required:
+      - id
+      - clientId
+      - aircraftId
+      - requestedOn
+      - vendor
+      - description
+      - category
+      - reason
+      - amountCents
+      - status
+      - approval
+      - approvedBy
+      - approvedAt
+      - receiptId
+      description: Paid at the vendor with the client's card. Contains no card details of any kind.
+    Saving:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        clientId:
+          type: string
+          format: uuid
+        aircraftId:
+          type: string
+          format: uuid
+        savedOn:
+          type: string
+          format: date
+        kind:
+          type: string
+          enum:
+          - warranty
+          - parts
+          - service
+          - estimate
+        description:
+          type: string
+        baselineCents:
+          type: integer
+          minimum: 0
+          description: Whole cents. 168000 means $1,680.00.
+        baselineSource:
+          type: string
+        paidCents:
+          type: integer
+          minimum: 0
+          description: Whole cents. 168000 means $1,680.00.
+        savedCents:
+          type: integer
+        proofId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+      required:
+      - id
+      - clientId
+      - aircraftId
+      - savedOn
+      - kind
+      - description
+      - baselineCents
+      - baselineSource
+      - paidCents
+      - savedCents
+      - proofId
+      description: savedCents = baselineCents - paidCents. Estimates are never added to the proven total.
+    SavingsSummary:
+      type: object
+      properties:
+        year:
+          type: integer
+        provenCents:
+          type: integer
+        feesCents:
+          type: integer
+          minimum: 0
+          description: Whole cents. 168000 means $1,680.00.
+        afterFeesCents:
+          type: integer
+        estimatedCents:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Saving'
+      required:
+      - year
+      - provenCents
+      - feesCents
+      - afterFeesCents
+      - estimatedCents
+      - items
+      description: Worked out by the server for the aircraft the caller may see.
+    Report:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        clientId:
+          type: string
+          format: uuid
+        aircraftId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        summary:
+          type: string
+        completed:
+          type: array
+          items:
+            type: string
+        comingUp:
+          type: array
+          items:
+            type: string
+        publishedOn:
+          type: string
+          format: date
+        documentId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+      required:
+      - id
+      - clientId
+      - aircraftId
+      - title
+      - summary
+      - completed
+      - comingUp
+      - publishedOn
+      - documentId
+    Message:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        authorId:
+          type: string
+          format: uuid
+        sentAt:
+          type: string
+          format: date-time
+        body:
+          type: string
+          minLength: 1
+          maxLength: 5000
+      required:
+      - id
+      - authorId
+      - sentAt
+      - body
+    Thread:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        clientId:
+          type: string
+          format: uuid
+        aircraftId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        about:
+          type: object
+          properties:
+            type:
+              type: string
+              enum:
+              - invoice
+              - card_charge
+              - report
+              - scheduling
+              - aircraft
+            id:
+              type:
+              - string
+              - 'null'
+              format: uuid
+          required:
+          - type
+          - id
+        requestedDate:
+          type:
+          - string
+          - 'null'
+          format: date
+        dateStatus:
+          enum:
+          - requested
+          - confirmed
+          - null
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Message'
+      required:
+      - id
+      - clientId
+      - aircraftId
+      - title
+      - about
+      - requestedDate
+      - dateStatus
+      - messages
+      description: Every conversation is about something.
+    Activity:
+      type: object
+      properties:
+        at:
+          type: string
+          format: date-time
+        type:
+          type: string
+          enum:
+          - invoice
+          - card_charge
+          - report
+          - message
+          - setup
+        title:
+          type: string
+        aircraftId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        refId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+      required:
+      - at
+      - type
+      - title
+      - aircraftId
+      - refId
+      description: One line in the client record timeline.
+    MonthEndRow:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        item:
+          type: string
+        tail:
+          type: string
+        category:
+          type: string
+          enum:
+          - management_fees
+          - parts
+          - service
+        status:
+          type: string
+        amountCents:
+          type: integer
+          minimum: 0
+          description: Whole cents. 168000 means $1,680.00.
+        documentId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+      required:
+      - date
+      - item
+      - tail
+      - category
+      - status
+      - amountCents
+      - documentId
+    MonthEnd:
+      type: object
+      properties:
+        month:
+          type: string
+          pattern: ^\d{4}-\d{2}$
+        invoicedCents:
+          type: integer
+          minimum: 0
+          description: Whole cents. 168000 means $1,680.00.
+        paidByCardCents:
+          type: integer
+          minimum: 0
+          description: Whole cents. 168000 means $1,680.00.
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/MonthEndRow'
+      required:
+      - month
+      - invoicedCents
+      - paidByCardCents
+      - rows
+    NewClient:
+      type: object
+      properties:
+        name:
+          type: string
+        billingEmail:
+          type: string
+          format: email
+        aircraft:
+          type: object
+          properties:
+            makeModel:
+              type: string
+            serial:
+              type: string
+            tail:
+              type: string
+          required:
+          - makeModel
+          - serial
+          - tail
+        owner:
+          type: object
+          properties:
+            name:
+              type: string
+            email:
+              type: string
+              format: email
+          required:
+          - name
+          - email
+        accounting:
+          type: object
+          properties:
+            name:
+              type: string
+            email:
+              type: string
+              format: email
+          required:
+          - name
+          - email
+        rateCents:
+          type: integer
+          minimum: 0
+          description: Whole cents. 168000 means $1,680.00.
+        cardLimitCents:
+          type: integer
+          minimum: 0
+          description: Whole cents. 168000 means $1,680.00.
+      required:
+      - name
+      - billingEmail
+      - aircraft
+      - owner
+      - rateCents
+      - cardLimitCents
+      description: Everything the onboarding screens collect, saved in one go or not at all.
+    NewPerson:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum:
+          - owner
+          - co_owner
+          - accounting
+          - assistant
+        aircraftIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        permissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Permission'
+      required:
+      - name
+      - email
+      - role
+      - aircraftIds
+      - permissions
+    SetAccess:
+      type: object
+      properties:
+        active:
+          type: boolean
+        aircraftIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        permissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Permission'
+      required:
+      - active
+      - aircraftIds
+      - permissions
+    NewTimeEntry:
+      type: object
+      properties:
+        clientId:
+          type: string
+          format: uuid
+        aircraftId:
+          type: string
+          format: uuid
+        workedOn:
+          type: string
+          format: date
+        minutes:
+          type: integer
+          minimum: 1
+          maximum: 1440
+        description:
+          type: string
+      required:
+      - clientId
+      - aircraftId
+      - workedOn
+      - minutes
+      - description
+    NewInvoice:
+      type: object
+      properties:
+        clientId:
+          type: string
+          format: uuid
+        aircraftId:
+          type: string
+          format: uuid
+        dueOn:
+          type: string
+          format: date
+      required:
+      - clientId
+      - aircraftId
+      - dueOn
+      description: Bills all open hours for this aircraft at the agreed rate.
+    NewCardCharge:
+      type: object
+      properties:
+        clientId:
+          type: string
+          format: uuid
+        aircraftId:
+          type: string
+          format: uuid
+        vendor:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+          enum:
+          - parts
+          - service
+        amountCents:
+          type: integer
+          minimum: 1
+        reason:
+          type: string
+      required:
+      - clientId
+      - aircraftId
+      - vendor
+      - description
+      - category
+      - amountCents
+      - reason
+    NewSaving:
+      type: object
+      properties:
+        clientId:
+          type: string
+          format: uuid
+        aircraftId:
+          type: string
+          format: uuid
+        savedOn:
+          type: string
+          format: date
+        kind:
+          type: string
+          enum:
+          - warranty
+          - parts
+          - service
+          - estimate
+        description:
+          type: string
+        baselineCents:
+          type: integer
+          minimum: 1
+        baselineSource:
+          type: string
+        paidCents:
+          type: integer
+          minimum: 0
+          description: Whole cents. 168000 means $1,680.00.
+        proofId:
+          type: string
+          format: uuid
+      required:
+      - clientId
+      - aircraftId
+      - savedOn
+      - kind
+      - description
+      - baselineCents
+      - baselineSource
+      - paidCents
+    NewReport:
+      type: object
+      properties:
+        clientId:
+          type: string
+          format: uuid
+        aircraftId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        summary:
+          type: string
+        completed:
+          type: array
+          items:
+            type: string
+        comingUp:
+          type: array
+          items:
+            type: string
+        documentId:
+          type: string
+          format: uuid
+      required:
+      - clientId
+      - aircraftId
+      - title
+      - summary
+      - completed
+      - comingUp
+    NewThread:
+      type: object
+      properties:
+        clientId:
+          type: string
+          format: uuid
+        aircraftId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        about:
+          type: object
+          properties:
+            type:
+              type: string
+              enum:
+              - invoice
+              - card_charge
+              - report
+              - scheduling
+              - aircraft
+            id:
+              type:
+              - string
+              - 'null'
+              format: uuid
+          required:
+          - type
+          - id
+        body:
+          type: string
+          minLength: 1
+          maxLength: 5000
+        requestedDate:
+          type: string
+          format: date
+      required:
+      - clientId
+      - aircraftId
+      - title
+      - about
+      - body
+    NewMessage:
+      type: object
+      properties:
+        body:
+          type: string
+          minLength: 1
+          maxLength: 5000
+      required:
+      - body
+    AircraftUpdate:
+      type: object
+      properties:
+        tail:
+          type: string
+        status:
+          type: string
+          enum:
+          - in_service
+          - in_shop
+        statusNote:
+          type: string
+        nextDue:
+          type: string
+      required:
+      - status
+      - statusNote
+      - nextDue
+    NewDocument:
+      type: object
+      properties:
+        clientId:
+          type: string
+          format: uuid
+        aircraftId:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - receipt
+          - savings_proof
+          - report
+        file:
+          type: string
+          format: binary
+      required:
+      - clientId
+      - aircraftId
+      - kind
+      - file

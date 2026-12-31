@@ -1,0 +1,49 @@
+# Written by security-hooks/hooks.tf. Edit that file, not this one.
+"jobs":
+  "security-hooks":
+    "env":
+      "HOOK_TEST_DATABASE": "postgres://postgres@127.0.0.1:5432/postgres"
+    "runs-on": "ubuntu-24.04"
+    "services":
+      "postgres":
+        "env":
+          "POSTGRES_HOST_AUTH_METHOD": "trust"
+        "image": "postgres:16"
+        "options": "--health-cmd pg_isready --health-interval 5s --health-retries
+          10"
+        "ports":
+        - "5432:5432"
+    "steps":
+    - "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+      "with":
+        "fetch-depth": 0
+        "persist-credentials": false
+    - "uses": "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce"
+      "with":
+        "node-version": 22
+    - "run": "npm ci --ignore-scripts --prefix security-hooks"
+    - "name": "rust security hook tests"
+      "run": "cargo test --manifest-path security-hooks/app-modules-rust/Cargo.toml"
+    - "if": "always()"
+      "name": "guard the vault"
+      "run": "node security-hooks/scripts/guard-the-vault.mjs --all"
+    - "if": "always()"
+      "name": "secret and library scan"
+      "run": "node security-hooks/scripts/secret-and-library-scan.mjs --all"
+    - "if": "always()"
+      "name": "client isolation test"
+      "run": "node security-hooks/scripts/client-isolation-test.mjs --all"
+    - "if": "always()"
+      "name": "portability test"
+      "run": |-
+        if [ ! -f package.json ]; then echo 'NOT CHECKED: there is no app yet.'; exit 0; fi
+        npm ci
+        node security-hooks/node_modules/playwright/cli.js install --with-deps chromium firefox webkit
+        node security-hooks/scripts/portability-test.mjs --start-app
+    "timeout-minutes": 30
+"name": "security-hooks"
+"on":
+  "pull_request": {}
+  "push": {}
+"permissions":
+  "contents": "read"

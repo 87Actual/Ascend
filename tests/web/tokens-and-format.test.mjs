@@ -1,0 +1,38 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { formatMinutesAsHours, formatMoneyCents } from "../../web/src/lib/format.ts";
+import { contrastTextForBrand, isValidHexColor, monogramForName } from "../../web/src/lib/tokens.ts";
+
+test("formatMoneyCents formats whole cents accurately and rejects decimals", () => {
+  assert.equal(formatMoneyCents(0), "$0");
+  assert.equal(formatMoneyCents(210000), "$2,100");
+  assert.equal(formatMoneyCents(1463000), "$14,630");
+  assert.equal(formatMoneyCents(168050), "$1,680.50");
+  assert.equal(formatMoneyCents(-42000), "-$420");
+  assert.throws(() => formatMoneyCents(12.5), RangeError);
+});
+
+test("formatMinutesAsHours formats whole minutes accurately and rejects non-integers", () => {
+  assert.equal(formatMinutesAsHours(60), "1 hour");
+  assert.equal(formatMinutesAsHours(90), "1.5 hours");
+  assert.equal(formatMinutesAsHours(120), "2 hours");
+  assert.throws(() => formatMinutesAsHours(-10), RangeError);
+  assert.throws(() => formatMinutesAsHours(1.5), RangeError);
+});
+
+test("brand token helpers validate hex, compute readable text contrast, and build monograms", () => {
+  assert.equal(isValidHexColor("#1746d1"), true);
+  assert.equal(isValidHexColor("blue"), false);
+  assert.equal(contrastTextForBrand("#1746d1"), "#ffffff");
+  assert.equal(contrastTextForBrand("#f7e018"), "#101418");
+  assert.equal(monogramForName("Your Company"), "YC");
+  assert.equal(monogramForName("Halyard"), "H");
+});
+
+test("design/tokens.json parses cleanly with a valid hex brand color", () => {
+  const tokens = JSON.parse(readFileSync("design/tokens.json", "utf8"));
+  assert.equal(typeof tokens.brand.name, "string");
+  assert.ok(tokens.brand.name.length > 0);
+  assert.equal(isValidHexColor(tokens.brand.color), true);
+});

@@ -1,0 +1,97 @@
+-- Proves the permission rules hold. Run as an administrator on the TEST database after 2-sample-data.sql.
+-- Every line must say PASS. Everything it does is undone at the end.
+\set ON_ERROR_STOP on
+\pset format unaligned
+\pset tuples_only on
+\set QUIET on
+begin;
+create schema t; grant usage on schema t to portal_app, portal_system, portal_auth;
+create table t.result (n serial, ok boolean, name text); grant all on t.result, t.result_n_seq to portal_app, portal_system, portal_auth;
+create function t.ok(name text, v boolean) returns void language sql as $$ insert into t.result (ok, name) values (coalesce(v,false), name) $$;
+create function t.blocked(name text, q text) returns void language plpgsql as $$ declare n int; begin
+  begin execute q; get diagnostics n = row_count;
+    if n = 0 then insert into t.result (ok, name) values (true, name); else insert into t.result (ok, name) values (false, name); end if;
+  exception when insufficient_privilege or check_violation or no_data_found or unique_violation or foreign_key_violation then
+    insert into t.result (ok, name) values (true, name); end; end $$;
+create function t.be(who text) returns void language sql as $$ select set_config('app.person_id', (select id::text from app.person where login_subject = who), true) $$;
+alter function t.be(text) security definer;
+grant execute on all functions in schema t to portal_app, portal_system, portal_auth;
+select t.ok('App login role is not a superuser and cannot skip row rules', not rolsuper and not rolbypassrls) from pg_roles where rolname = 'portal_app';
+select t.ok('App login role owns no tables', not exists (select from pg_tables where schemaname='app' and tableowner='portal_app'));
+select t.ok('Row rules are on for every table', bool_and(relrowsecurity)) from pg_class where relnamespace='app'::regnamespace and relkind='r';
+set local role portal_app;
+select set_config('app.person_id','',true);
+select t.ok('Nobody signed in: sees no clients, invoices or messages', (select count(*) from app.client)+(select count(*) from app.invoice)+(select count(*) from app.message)+(select count(*) from app.person) = 0);
+select t.be('sample-dana');
+select t.ok('Owner sees both aircraft and all 6 invoices', (select count(*) from app.aircraft)=2 and (select count(*) from app.invoice)=6);
+select t.ok('Owner cannot see the other company at all', not exists (select from app.client where name like 'Second%') and not exists (select from app.person where name like 'Second%') and (select count(*) from app.org)=1);
+select t.ok('Owner cannot see time that is not invoiced yet', not exists (select from app.time_entry where invoice_id is null));
+select t.blocked('Owner cannot log hours', $q$insert into app.time_entry (client_id,aircraft_id,worked_on,minutes,description) select client_id,aircraft_id,'2026-12-30',60,'x' from app.client_aircraft limit 1$q$);
+select t.blocked('Owner cannot mark an invoice paid', $q$update app.invoice set status='paid'$q$);
+select t.blocked('Owner cannot record a payment result', $q$select app.payment_result(gen_random_uuid(),'x','succeeded',1)$q$);
+select t.blocked('Owner cannot give anyone more access', $q$select app.set_access(client_id,person_id,'{}','{invoices}',true) from app.client_person$q$);
+select t.blocked('Owner cannot write a message as someone else', $q$insert into app.message (thread_id,author_id,body) select id,(select id from app.person where login_subject='sample-manager'),'x' from app.thread limit 1$q$);
+select t.blocked('Card numbers are refused in messages', $q$insert into app.message (thread_id,author_id,body) select id,app.me(),'use 4111 1111 1111 1111' from app.thread limit 1$q$);
+select t.blocked('Sent messages cannot be edited', $q$update app.message set body='x'$q$);
+select t.be('sample-marcus');
+select t.ok('Co-owner sees only their own aircraft', (select string_agg(tail,',') from app.aircraft)='N045HH' and not exists (select from app.invoice i join app.aircraft a on a.id=i.aircraft_id where tail<>'N045HH'));
+select t.blocked('Co-owner without payment rights cannot pay', $q$select app.start_payment(id) from app.invoice where status='due'$q$);
+select t.be('sample-priya');
+select t.ok('Accounting sees invoices but no savings or reports', (select count(*) from app.invoice)=6 and (select count(*) from app.saving)+(select count(*) from app.report)=0);
+select t.ok('Accounting sees billing messages only', (select count(*) from app.thread)=1);
+select t.blocked('Accounting cannot approve a card charge', $q$select app.decide_charge(id,true) from app.card_charge where status='needs_approval'$q$);
+select t.ok('Accounting can start a payment, for the exact invoice total', (select (app.start_payment(id)).amount_cents from app.invoice where number=1042)=168000);
+select t.ok('Pressing Pay twice makes one payment', (select (app.start_payment(id)).amount_cents from app.invoice where number=1042)=168000 and (select count(*) from app.payment)=1);
+select t.be('sample-manager');
+select t.blocked('Manager cannot approve on the client''s behalf', $q$select app.decide_charge(id,true) from app.card_charge where status='needs_approval'$q$);
+select t.blocked('Manager cannot pay for the client', $q$select app.start_payment(id) from app.invoice where number=1043$q$);
+select t.blocked('Invoiced hours are locked', $q$update app.time_entry set minutes=1 where invoice_id is not null$q$);
+select t.blocked('A proven saving needs proof', $q$insert into app.saving (client_id,aircraft_id,saved_on,kind,description,baseline_cents,baseline_source,paid_cents) select client_id,aircraft_id,'2026-12-30','parts','x',2,'quote',1 from app.client_aircraft limit 1$q$);
+select t.blocked('Manager cannot reach another company''s client', $q$select app.request_charge('00000003-0000-4000-8000-000000000002','00000004-0000-4000-8000-000000000003','v','d','parts',1)$q$);
+select set_config('t.id', app.request_charge('00000003-0000-4000-8000-000000000001','00000004-0000-4000-8000-000000000001','Sample vendor','Filter','parts',5000)::text, true);
+select t.ok('A small charge is approved by the agreement', (select status='approved' and approval='within_limit' from app.card_charge where id=current_setting('t.id')::uuid));
+select set_config('t.id', app.request_charge('00000003-0000-4000-8000-000000000001','00000004-0000-4000-8000-000000000001','Sample vendor','Battery','parts',150000)::text, true);
+select t.ok('A charge above the limit waits for the client', (select status='needs_approval' and approval is null from app.card_charge where id=current_setting('t.id')::uuid));
+select set_config('t.id', app.send_invoice('00000003-0000-4000-8000-000000000001','00000004-0000-4000-8000-000000000001','2027-01-29')::text, true);
+select t.ok('Sending an invoice bills the open hours at the agreed rate', (select sum(amount_cents)=28000 from app.time_entry where invoice_id=current_setting('t.id')::uuid));
+select t.blocked('Paying cannot be granted without invoice access', $q$select app.set_access('00000003-0000-4000-8000-000000000001','00000002-0000-4000-8000-000000000004','{}','{pay}',true)$q$);
+select app.set_access('00000003-0000-4000-8000-000000000001','00000002-0000-4000-8000-000000000003',array['00000004-0000-4000-8000-000000000002']::uuid[],'{invoices}',false);
+select t.be('sample-marcus');
+select t.ok('Switching a person off removes everything at once', (select count(*) from app.invoice)+(select count(*) from app.aircraft)+(select count(*) from app.client)=0);
+select t.be('sample-dana');
+select app.decide_charge(id,true) from app.card_charge where status='needs_approval';
+select t.ok('Owner approval records who and when', exists (select from app.card_charge where vendor='Sample Tire Supply' and status='approved' and approved_by=app.me() and approved_at is not null));
+select t.be('sample-manager');
+select set_config('t.id', app.create_client('00000001-0000-4000-8000-000000000001','New Client','new@example.com','Sample Jet','Sample 9','N077ZZ',15000,50000,'New Owner','newowner@example.com','New Accountant','newacct@example.com')::text, true);
+select t.ok('Onboarding creates the client, aircraft, two people and terms together', (select count(*) from app.client_person where client_id=current_setting('t.id')::uuid)=2 and exists (select from app.agreement where client_id=current_setting('t.id')::uuid and accepted_at is null));
+insert into app.time_entry (client_id,aircraft_id,worked_on,minutes,description) select client_id,aircraft_id,'2026-12-30',60,'Setup' from app.client_aircraft where client_id=current_setting('t.id')::uuid;
+select t.blocked('No invoice before the client accepts the terms', $q$select app.send_invoice(client_id,aircraft_id,'2027-01-29') from app.client_aircraft where client_id=current_setting('t.id')::uuid$q$);
+select app.create_invite(id, repeat('a',64)) from app.person where email='newowner@example.com';
+reset role; set local role portal_auth;
+select t.blocked('A made-up invite code is refused', $q$select app.redeem_invite(repeat('b',64),'intruder')$q$);
+select set_config('t.p', app.redeem_invite(repeat('a',64),'sample-new')::text, true);
+select t.ok('A real invite connects the login to the person', current_setting('t.p')::uuid = app.person_for_login('sample-new'));
+select t.blocked('An invite works only once', $q$select app.redeem_invite(repeat('a',64),'intruder')$q$);
+select t.blocked('The sign-in role cannot read clients', $q$select * from app.client$q$);
+reset role; set local role portal_app;
+select t.be('sample-new');
+select t.ok('The new owner sees only their own record', (select string_agg(name,',') from app.client)='New Client' and (select count(*) from app.aircraft)=1 and (select count(*) from app.invoice)=0);
+select app.accept_agreement(id) from app.agreement;
+select t.ok('The owner can accept the terms', (select accepted_by=app.me() from app.agreement));
+select t.be('sample-dana');
+select t.blocked('An owner cannot create clients', $q$select app.create_client('00000001-0000-4000-8000-000000000001','X','x@example.com','J','1','N1',1,1,'X','x@example.com')$q$);
+reset role; set local role portal_system;
+select t.blocked('The payment role cannot read clients', $q$select * from app.client$q$);
+reset role; select set_config('t.pay',(select id::text from app.payment),true); set local role portal_system;
+select t.blocked('A payment result with the wrong amount is refused', $q$select app.payment_result(current_setting('t.pay')::uuid,'ref1','succeeded',100)$q$);
+select app.payment_result(current_setting('t.pay')::uuid,'ref1','succeeded',168000);
+select app.payment_result(current_setting('t.pay')::uuid,'ref1','succeeded',168000);
+reset role;
+select t.ok('A confirmed payment marks the invoice paid, once', (select status='paid' from app.invoice where number=1042) and (select count(*)=1 from app.payment));
+select t.ok('The history is unbroken', not exists (select from app.check_history()));
+alter table app.audit_event disable trigger no_change;
+update app.audit_event set detail='{"changed":true}' where seq=(select min(seq)+5 from app.audit_event);
+select t.ok('Tampering with the history is detected', exists (select from app.check_history()));
+select case when ok then 'PASS  ' else 'FAIL  ' end || name from t.result order by n;
+select count(*) filter (where ok) || ' of ' || count(*) || ' checks passed' from t.result;
+rollback;

@@ -1,0 +1,1 @@
+{"hooks":{"PreToolUse":[{"hooks":[{"args":["${CLAUDE_PROJECT_DIR}/security-hooks/scripts/adapters/claude-code.mjs"],"command":"node","onFailure":"block","timeout":15,"type":"command"}],"matcher":"*"}]}}
