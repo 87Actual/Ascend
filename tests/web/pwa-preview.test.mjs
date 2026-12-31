@@ -2,17 +2,26 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 
-test("vercel.json enforces strict lockdown headers (connect-src none, self-hosted fonts, no sensors, noindex)", () => {
-  const cfg = JSON.parse(readFileSync("vercel.json", "utf8"));
-  assert.equal(cfg.outputDirectory, "preview-dist");
-  assert.equal(cfg.buildCommand, "npm run build:pwa-preview");
-  assert.equal(cfg.installCommand, "npm ci");
+test("Vercel Build Output API v3 config enforces strict lockdown headers (connect-src none, self-hosted fonts, no sensors, noindex)", () => {
+  const vercelJson = JSON.parse(readFileSync("vercel.json", "utf8"));
+  assert.equal(vercelJson.buildCommand, "npm run build:pwa-preview");
+  assert.equal(vercelJson.installCommand, "npm ci");
 
-  const globalRule = cfg.headers.find((h) => h.source === "/(.*)");
-  assert.ok(globalRule, "global header rule missing");
-  const headerMap = new Map(globalRule.headers.map((h) => [h.key, h.value]));
+  assert.equal(existsSync(".vercel/output/config.json"), true);
+  assert.equal(existsSync(".vercel/output/static/index.html"), true);
+  assert.equal(existsSync(".vercel/output/static/showcase.html"), true);
+  assert.equal(existsSync(".vercel/output/static/embed.html"), true);
+  assert.equal(existsSync(".vercel/output/static/sw.js"), true);
 
-  const csp = headerMap.get("Content-Security-Policy") ?? "";
+  const cfg = JSON.parse(readFileSync(".vercel/output/config.json", "utf8"));
+  assert.equal(cfg.version, 3);
+
+  const globalRule = cfg.routes.find((r) => r.src === "/(.*)");
+  assert.ok(globalRule, "global header route missing");
+  assert.equal(globalRule.continue, true);
+
+  const h = globalRule.headers;
+  const csp = h["Content-Security-Policy"] ?? "";
   assert.match(csp, /script-src 'self'/);
   assert.match(csp, /font-src 'self'/);
   assert.match(csp, /connect-src 'none'/);
@@ -20,13 +29,16 @@ test("vercel.json enforces strict lockdown headers (connect-src none, self-hoste
   assert.match(csp, /frame-ancestors 'none'/);
   assert.doesNotMatch(csp, /googleapis|gstatic|unsafe-eval/);
 
-  assert.equal(headerMap.get("X-Frame-Options"), "DENY");
-  assert.equal(headerMap.get("X-Content-Type-Options"), "nosniff");
-  assert.equal(headerMap.get("Referrer-Policy"), "no-referrer");
-  assert.match(headerMap.get("X-Robots-Tag") ?? "", /noindex/);
-  assert.match(headerMap.get("Permissions-Policy") ?? "", /camera=\(\)/);
-  assert.match(headerMap.get("Permissions-Policy") ?? "", /geolocation=\(\)/);
-  assert.match(headerMap.get("Permissions-Policy") ?? "", /payment=\(\)/);
+  assert.equal(h["X-Frame-Options"], "DENY");
+  assert.equal(h["X-Content-Type-Options"], "nosniff");
+  assert.equal(h["Referrer-Policy"], "no-referrer");
+  assert.match(h["X-Robots-Tag"] ?? "", /noindex/);
+  assert.match(h["Permissions-Policy"] ?? "", /camera=\(\)/);
+  assert.match(h["Permissions-Policy"] ?? "", /geolocation=\(\)/);
+  assert.match(h["Permissions-Policy"] ?? "", /payment=\(\)/);
+
+  const fsHandler = cfg.routes.find((r) => r.handle === "filesystem");
+  assert.ok(fsHandler, "filesystem handler route missing");
 });
 
 test("preview-dist contains a locked-down installable PWA with zero inline scripts, zero Google calls, and zero browser storage", () => {

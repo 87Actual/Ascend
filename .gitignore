@@ -2,6 +2,7 @@
 /target/
 /dist/
 /preview-dist/
+/.vercel/
 /ascend-preview-pwa.zip
 /node_modules/
 /security-hooks/node_modules/

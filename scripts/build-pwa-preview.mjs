@@ -612,7 +612,73 @@ self.addEventListener("fetch", (event) => {
 `;
 await writeFile(path.join(outDir, "sw.js"), swJs, "utf8");
 
-console.log(`Built locked-down Vercel PWA preview in ${path.relative(rootDir, outDir)} (${staticAssets.length} cached static shell assets)`);
+// Emit Vercel Build Output API v3 (.vercel/output/static + .vercel/output/config.json)
+// so Vercel deploys static assets + locked-down headers directly without static-build dir mismatches.
+const vercelOutDir = path.join(rootDir, ".vercel", "output");
+const vercelStaticDir = path.join(vercelOutDir, "static");
+await rm(vercelOutDir, { recursive: true, force: true });
+await mkdir(vercelStaticDir, { recursive: true });
+await cp(outDir, vercelStaticDir, { recursive: true });
+
+const vercelOutputConfig = {
+  version: 3,
+  routes: [
+    {
+      src: "/(.*)",
+      headers: {
+        "Content-Security-Policy":
+          "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests",
+        "Permissions-Policy":
+          "camera=(), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), accelerometer=(), gyroscope=(), magnetometer=(), autoplay=(), display-capture=(), interest-cohort=()",
+        "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "no-referrer",
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "Cross-Origin-Resource-Policy": "same-origin",
+        "X-Robots-Tag": "noindex, nofollow, noarchive",
+      },
+      continue: true,
+    },
+    {
+      src: "^/embed\\.html$",
+      headers: {
+        "Content-Security-Policy":
+          "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; worker-src 'none'; connect-src 'none'; frame-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests",
+        "X-Frame-Options": "SAMEORIGIN",
+      },
+      continue: true,
+    },
+    {
+      src: "^/sw\\.js$",
+      headers: {
+        "Content-Security-Policy": "default-src 'none'; script-src 'self'; connect-src 'self'",
+        "Cache-Control": "no-cache, no-store, must-revalidate",
+        "Service-Worker-Allowed": "/",
+      },
+      continue: true,
+    },
+    {
+      src: "^/fonts/(.*)$",
+      headers: {
+        "Cache-Control": "public, max-age=31536000, immutable",
+      },
+      continue: true,
+    },
+    {
+      handle: "filesystem",
+    },
+  ],
+};
+await writeFile(
+  path.join(vercelOutDir, "config.json"),
+  `${JSON.stringify(vercelOutputConfig, null, 2)}\n`,
+  "utf8",
+);
+
+console.log(
+  `Built locked-down Vercel PWA preview in ${path.relative(rootDir, outDir)} and .vercel/output (${staticAssets.length} cached static shell assets)`,
+);
 
 if (shouldZip) {
   await rm(zipPath, { force: true });
