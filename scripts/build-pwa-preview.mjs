@@ -5,7 +5,7 @@ import path from "node:path";
 
 const shouldZip = process.argv.includes("--zip");
 const rootDir = process.cwd();
-const outDir = path.join(rootDir, "preview-dist");
+const outDir = path.join(rootDir, "vercel-preview");
 const assetsDir = path.join(outDir, "assets");
 const zipPath = path.join(rootDir, "ascend-preview-pwa.zip");
 
@@ -612,72 +612,73 @@ self.addEventListener("fetch", (event) => {
 `;
 await writeFile(path.join(outDir, "sw.js"), swJs, "utf8");
 
-// Emit Vercel Build Output API v3 (.vercel/output/static + .vercel/output/config.json)
-// so Vercel deploys static assets + locked-down headers directly without static-build dir mismatches.
-const vercelOutDir = path.join(rootDir, ".vercel", "output");
-const vercelStaticDir = path.join(vercelOutDir, "static");
-await rm(vercelOutDir, { recursive: true, force: true });
-await mkdir(vercelStaticDir, { recursive: true });
-await cp(outDir, vercelStaticDir, { recursive: true });
-
-const vercelOutputConfig = {
-  version: 3,
-  routes: [
+// Pure static, zero-build vercel.json inside vercel-preview/ (no package.json, no Cargo.toml, no functions)
+const vercelStaticConfig = {
+  $schema: "https://openapi.vercel.sh/vercel.json",
+  cleanUrls: false,
+  trailingSlash: false,
+  headers: [
     {
-      src: "/(.*)",
-      headers: {
-        "Content-Security-Policy":
-          "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests",
-        "Permissions-Policy":
-          "camera=(), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), accelerometer=(), gyroscope=(), magnetometer=(), autoplay=(), display-capture=(), interest-cohort=()",
-        "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
-        "X-Content-Type-Options": "nosniff",
-        "X-Frame-Options": "DENY",
-        "Referrer-Policy": "no-referrer",
-        "Cross-Origin-Opener-Policy": "same-origin",
-        "Cross-Origin-Resource-Policy": "same-origin",
-        "X-Robots-Tag": "noindex, nofollow, noarchive",
-      },
-      continue: true,
+      source: "/(.*)",
+      headers: [
+        {
+          key: "Content-Security-Policy",
+          value:
+            "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests",
+        },
+        {
+          key: "Permissions-Policy",
+          value:
+            "camera=(), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), accelerometer=(), gyroscope=(), magnetometer=(), autoplay=(), display-capture=(), interest-cohort=()",
+        },
+        {
+          key: "Strict-Transport-Security",
+          value: "max-age=63072000; includeSubDomains; preload",
+        },
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "X-Frame-Options", value: "DENY" },
+        { key: "Referrer-Policy", value: "no-referrer" },
+        { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+        { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
+        { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+      ],
     },
     {
-      src: "^/embed\\.html$",
-      headers: {
-        "Content-Security-Policy":
-          "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; worker-src 'none'; connect-src 'none'; frame-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests",
-        "X-Frame-Options": "SAMEORIGIN",
-      },
-      continue: true,
+      source: "/embed.html",
+      headers: [
+        {
+          key: "Content-Security-Policy",
+          value:
+            "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; worker-src 'none'; connect-src 'none'; frame-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests",
+        },
+        { key: "X-Frame-Options", value: "SAMEORIGIN" },
+      ],
     },
     {
-      src: "^/sw\\.js$",
-      headers: {
-        "Content-Security-Policy": "default-src 'none'; script-src 'self'; connect-src 'self'",
-        "Cache-Control": "no-cache, no-store, must-revalidate",
-        "Service-Worker-Allowed": "/",
-      },
-      continue: true,
+      source: "/sw.js",
+      headers: [
+        {
+          key: "Content-Security-Policy",
+          value: "default-src 'none'; script-src 'self'; connect-src 'self'",
+        },
+        { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+        { key: "Service-Worker-Allowed", value: "/" },
+      ],
     },
     {
-      src: "^/fonts/(.*)$",
-      headers: {
-        "Cache-Control": "public, max-age=31536000, immutable",
-      },
-      continue: true,
-    },
-    {
-      handle: "filesystem",
+      source: "/fonts/(.*)",
+      headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
     },
   ],
 };
 await writeFile(
-  path.join(vercelOutDir, "config.json"),
-  `${JSON.stringify(vercelOutputConfig, null, 2)}\n`,
+  path.join(outDir, "vercel.json"),
+  `${JSON.stringify(vercelStaticConfig, null, 2)}\n`,
   "utf8",
 );
 
 console.log(
-  `Built locked-down Vercel PWA preview in ${path.relative(rootDir, outDir)} and .vercel/output (${staticAssets.length} cached static shell assets)`,
+  `Built zero-build static Vercel PWA in ${path.relative(rootDir, outDir)}/ (${staticAssets.length} cached static shell assets)`,
 );
 
 if (shouldZip) {

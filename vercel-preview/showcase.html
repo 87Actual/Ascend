@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <title>Ascend — Desktop &amp; Mobile Prototype Showcase</title>
+    <link rel="icon" href="/icon-192.png" type="image/png" />
+    <link rel="stylesheet" href="/assets/showcase.css" />
+  </head>
+  <body>
+    <header class="toolbar">
+      <div class="title-block">
+        <div class="crest" aria-hidden="true">YC</div>
+        <div>
+          <h1>Aircraft Owner Portal — Executive Showcase</h1>
+          <p>Locked-down static PWA preview · Self-hosted fonts · Zero outbound network calls</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Preview layout">
+          <button type="button" data-mode="both" aria-pressed="true">Desktop + Mobile</button>
+          <button type="button" data-mode="desktop" aria-pressed="false">Desktop (1200px)</button>
+          <button type="button" data-mode="mobile" aria-pressed="false">Mobile (390px)</button>
+        </div>
+        <div class="seg" role="group" aria-label="Preview theme">
+          <button type="button" data-theme-btn="dark" aria-pressed="true">Obsidian Dark</button>
+          <button type="button" data-theme-btn="light" aria-pressed="false">Porcelain Light</button>
+        </div>
+        <div class="seg" role="group" aria-label="Presentation mode">
+          <button type="button" id="toggle-clean" aria-pressed="false">Client view</button>
+        </div>
+        <a class="open-app-link" href="/?clean=1">Open full PWA</a>
+      </div>
+    </header>
+
+    <main class="stage">
+      <section id="col-desktop" class="device-col" aria-label="Desktop preview">
+        <div class="device-label">Desktop Preview <span>1200 × 780</span></div>
+        <div class="desktop-shell">
+          <div class="desktop-chrome" aria-hidden="true">
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <div class="url-bar">portal.yourcompany.aero</div>
+          </div>
+          <div id="desktop-viewport" class="desktop-viewport">
+            <iframe
+              id="frame-desktop"
+              title="Desktop Aircraft Owner Portal Prototype"
+              src="/embed.html?theme=dark"
+            ></iframe>
+          </div>
+        </div>
+      </section>
+
+      <section id="col-mobile" class="device-col" aria-label="Mobile preview">
+        <div class="device-label">Mobile Preview <span>390 × 780</span></div>
+        <div class="phone-shell">
+          <div class="phone-screen">
+            <iframe
+              id="frame-mobile"
+              title="Mobile Aircraft Owner Portal Prototype"
+              src="/embed.html?theme=dark"
+            ></iframe>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="/assets/showcase.js" defer></script>
+  </body>
+</html>
